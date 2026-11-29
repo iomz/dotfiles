@@ -48,6 +48,26 @@ Do not auto-wrap or reflow prose to a fixed column width.
 Prefer one sentence per source line when editing prose; preserve existing wrapping outside touched paragraphs unless reflow is requested.
 When providing Markdown source containing fenced code blocks, use an outer backtick fence longer than every nested fence.
 
+# Commands for the User
+
+When the user must run commands themselves, give one copyable block, not several separate commands.
+Group multiple steps in a subshell that starts with `set -eu`, one step per line, so the block stops at the first failure and leaves the user's shell untouched:
+
+```sh
+(
+    set -eu
+
+    step one
+    step two
+)
+```
+
+Do not chain steps into a long `&&` line.
+Order the steps as backup, change, check, then restart or reload, and end with the commands whose output the user should paste back.
+Mark steps that may legitimately fail or find nothing, such as a `grep` with no match, with `|| true`, so `set -eu` does not abort on them.
+Write the block for where the user already is: read their latest pasted prompt for the host and directory, and do not wrap the block in `ssh` when they are already on the target.
+A single short command needs no grouping.
+
 # Closing Replies
 
 End a reply that finishes or pauses a task with one last line: `Next: <action> (<reason>)`.
