@@ -59,6 +59,11 @@ groups = ["stem"]
 mise = "1.4.5"
 groups = ["stem"]
 
+[tools.clasp]
+mise_id = "npm:@google/clasp"
+mise = "3.4.1"
+groups = ["stem"]
+
 [tools.deno]
 mise = "2.9.8"
 groups = ["stem"]
