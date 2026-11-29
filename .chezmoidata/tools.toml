@@ -411,6 +411,10 @@ hosts = ["oxalis"]
 darwin.brew = "xmlto"
 hosts = ["oxalis"]
 
+[tools.yt-dlp]
+darwin.brew = "yt-dlp"
+groups = ["stem"]
+
 [tools.zig]
 darwin.brew = "zig"
 hosts = ["oxalis"]
