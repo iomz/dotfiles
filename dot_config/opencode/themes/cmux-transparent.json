@@ -74,6 +74,7 @@
     "border": { "base": "#526071" },
     "scrollbar": { "base": "#32cd99" },
     "background": {
+      "raised": { "base": "#1a1f27" },
       "formfield": {
         "base": "#252c35",
         "$focused": "#252c35",
