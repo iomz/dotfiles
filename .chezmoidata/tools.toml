@@ -454,6 +454,10 @@ groups = ["stem"]
 [tools.font-hack-nerd-font]
 darwin.cask = "font-hack-nerd-font"
 
+[tools.google-chrome]
+darwin.cask = "google-chrome"
+groups = ["stem"]
+
 [tools.google-japanese-ime]
 darwin.cask = "google-japanese-ime"
 
