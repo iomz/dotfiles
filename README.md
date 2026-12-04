@@ -63,7 +63,7 @@ A new stem host then needs one GitHub login, the only credential private sources
 cd ~/.local/share/chezmoi
 gh auth login
 just apm-install
-just skills-pull && chezmoi apply
+just skills-pull
 ```
 
 On macOS, Git signs every commit with GPG key `AD331A6C3ACEBF1F58A056D0E05D48ED7C9BF56A` (`dot_gitconfig.tmpl`), so a new Mac cannot commit until it holds the secret key.
@@ -116,7 +116,7 @@ Run `just` recipes from `~/.local/share/chezmoi`.
 | `just tool-bump [name]` | update pinned mise versions, then apply |
 | `just tool-move <name> mise\|brew` | move a macOS tool between mise and Homebrew |
 | `just tool-check` | validate the inventory and preview the diff |
-| `just skills-pull` | clone or fast-forward personal skills |
+| `just skills-pull` | refresh personal skills and sync their links |
 | `just apm-install` | install the pinned third-party skills and plugins |
 | `just test` | run the unit tests |
 
@@ -182,7 +182,7 @@ To change the layout, edit the wrapper here; `SL_*` variables set in the `status
 
 | Skills | Source | Deployed by |
 | --- | --- | --- |
-| personal | private [`iomz/skills`](https://github.com/iomz/skills), cloned to `~/.local/share/agent-skills` | chezmoi links, one per skill, in `~/.claude/skills` |
+| personal | private [`iomz/skills`](https://github.com/iomz/skills), cloned to `~/.local/share/agent-skills` | `just skills-pull` links each skill into `~/.claude/skills` |
 | third-party (`ax`, `find-skills`, `typesafe-ai`, `ui-skills-root`, and `playwright-cli` on macOS stem hosts) and `brain-vault` | upstream repositories, pinned by commit in `dot_apm/apm.yml.tmpl` | APM, into `~/.agents/skills` and `~/.claude/skills` |
 | Caveman and `yomiyasu` | upstream, pinned the same way | APM, as native Claude Code plugins under `~/.agents/plugins` |
 
@@ -195,8 +195,8 @@ A merge to `iomz/skills` `main` followed by `just skills-pull` is a release.
 The recipe clones over HTTPS with the `gh` login, later fast-forwards `main`, and stops on local changes, another branch or diverged commits; it never resets, stashes or forces.
 
 - Edit skills in a separate checkout, never in the live clone.
-- To add a skill, add `private_dot_claude/skills/symlink_<name>.tmpl` once it is on `iomz/skills` `main`.
-- An apply stops if a directory stands where a link goes, since chezmoi would replace it, and warns about same-named copies in `~/.agents/skills`.
+- Every tracked `skills/<name>/SKILL.md` gets a link. Existing matching links stay in place; retired links are removed only when they point to the matching path in the live clone.
+- If another file, directory or link occupies a needed name, the clone is refreshed but links stay unchanged. Resolve the collision and rerun `just skills-pull`. Copies in `~/.agents/skills` produce a shadowing warning.
 
 ### Third-party skills and plugins
 

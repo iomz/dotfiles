@@ -1,20 +1,15 @@
 """Apply the real source as a stem and as a leaf host into throwaway homes."""
 
-import os
 import re
-import subprocess
 import unittest
 
-from chezmoi_home import CHEZMOI, SOURCE, ChezmoiHome
+from chezmoi_home import CHEZMOI, ChezmoiHome
 
 MISE_FILES = (".config/mise/config.toml", ".config/zsh/rc.d/04-mise.zsh",
               ".config/zsh/rc.d/00-homebrew-guard.zsh")
 DEV_SHELL_FILES = (".config/zsh/rc.d/02-plugin-manager.zsh", ".config/zsh/rc.d/05-zeno.zsh")
 MISE_SCRIPTS = ("mise-install.sh", "install-opencode-codex-quota-sidebar.sh",
                 "install-opencode-dir-tree-bottom.sh")
-SKILLS = sorted(p.name.removeprefix("symlink_").removesuffix(".tmpl")
-                for p in (SOURCE / "private_dot_claude/skills").iterdir())
-GUARD = SOURCE / "run_before_20-guard-agent-skill-links.sh.tmpl"
 
 
 @unittest.skipUnless(CHEZMOI, "chezmoi required")
@@ -61,39 +56,15 @@ class HostProfileTest(unittest.TestCase):
             self.assertIn(f'style = "bold fg:{color}"', starship, host)
             self.assertIn(f"@%B%F{{{color}}}%m", style, host)
 
-    def test_stem_links_personal_skills_into_the_clone(self):
-        self.apply("sazanka")
-        clone = self.home / ".local/share/agent-skills/skills"
-        links = sorted(p.name for p in (self.home / ".claude/skills").iterdir())
-        self.assertEqual(links, SKILLS)
-        for name in SKILLS:
-            self.assertEqual(os.readlink(self.home / ".claude/skills" / name), str(clone / name))
-        self.assertIsNone(self.run_guard("sazanka"), "existing links pass the guard")
-        self.assertNotIn(".claude/skills", self.chezmoi("tinybox", "managed"))
-
-    def run_guard(self, host):
-        script = self.chezmoi(host, "execute-template", GUARD.read_text())
-        if not script.strip():
-            return None
-        return subprocess.run(["sh", "-c", script], text=True, capture_output=True)
-
-    def test_guard_stops_before_a_link_replaces_a_directory(self):
-        self.assertIsNone(self.run_guard("sazanka"))
-        copy = self.home / ".claude/skills" / SKILLS[0]
-        copy.mkdir(parents=True)
-        (copy / "SKILL.md").write_text("APM copy\n")
-        result = self.run_guard("sazanka")
-        self.assertEqual(result.returncode, 1)
-        self.assertIn(f"~/.claude/skills/{SKILLS[0]}", result.stderr)
-        self.assertIn("apm install -g", result.stderr)
-        self.assertIsNone(self.run_guard("tinybox"), "leaf hosts get no links")
-
-    def test_guard_warns_about_copies_that_shadow_links_in_opencode(self):
-        (self.home / ".agents/skills" / SKILLS[0]).mkdir(parents=True)
-        result = self.run_guard("sazanka")
-        self.assertEqual(result.returncode, 0)
-        self.assertIn(f"~/.agents/skills/{SKILLS[0]}", result.stderr)
-        self.assertNotIn("nothing was applied", result.stderr)
+    def test_apply_leaves_personal_links_to_skills_pull(self):
+        links = self.home / ".claude/skills"
+        links.mkdir(parents=True)
+        link = links / "example"
+        link.symlink_to(self.home / ".local/share/agent-skills/skills/example")
+        for host in ("sazanka", "tinybox"):
+            self.apply(host)
+            self.assertTrue(link.is_symlink())
+            self.assertNotIn(".claude/skills", self.chezmoi(host, "managed"))
 
     def test_existing_profile_is_left_alone(self):
         profile = self.home / ".profile"

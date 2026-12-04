@@ -31,14 +31,19 @@ class GitHubRecipeTest(unittest.TestCase):
                         '  "auth token") echo test-token ;;\n'
                         'esac')
         self.stub("apm", 'echo "apm $* token=$GITHUB_APM_PAT" >> "$CALLS"')
+        self.stub("chezmoi", 'exec "$REAL_CHEZMOI" --source "$SOURCE" --config "$TEST_CONFIG" "$@"')
+        self.config = root / "chezmoi.toml"
+        self.config.write_text('[data]\nhost = "sazanka"\nvariant = "helm"\n')
         self.env = dict(os.environ, HOME=str(root / "home"), GIT_CONFIG_GLOBAL=str(gitconfig),
                         PATH=f"{self.bin}{os.pathsep}{os.environ['PATH']}", CALLS=str(self.calls),
-                        GIT_AUTHOR_NAME="T", GIT_AUTHOR_EMAIL="t@example.org",
+                        REAL_CHEZMOI=shutil.which("chezmoi") or "", SOURCE=str(SOURCE),
+                        TEST_CONFIG=str(self.config), GIT_AUTHOR_NAME="T", GIT_AUTHOR_EMAIL="t@example.org",
                         GIT_COMMITTER_NAME="T", GIT_COMMITTER_EMAIL="t@example.org")
         self.git("init", "-q", "-b", "main", str(self.upstream))
         self.commit("one")
         self.clone = root / "home/.local/share/agent-skills"
-        self.git("clone", "-q", str(self.upstream), str(self.clone))
+        self.git("clone", "-q", SKILLS_URL, str(self.clone))
+        self.links = root / "home/.claude/skills"
 
     def stub(self, name, body):
         path = self.bin / name
@@ -50,8 +55,11 @@ class GitHubRecipeTest(unittest.TestCase):
                               capture_output=True, check=True).stdout
 
     def commit(self, text):
+        skill = self.upstream / "skills/example/SKILL.md"
+        skill.parent.mkdir(parents=True, exist_ok=True)
+        skill.write_text(text)
         (self.upstream / "SKILL.md").write_text(text + "\n")
-        self.git("add", "SKILL.md", cwd=self.upstream)
+        self.git("add", ".", cwd=self.upstream)
         self.git("commit", "-q", "-m", text, cwd=self.upstream)
 
     def just(self, recipe, **env):
@@ -62,6 +70,7 @@ class GitHubRecipeTest(unittest.TestCase):
         shutil.rmtree(self.clone)
         self.assertEqual(self.just("skills-pull").returncode, 0)
         self.assertEqual((self.clone / "SKILL.md").read_text(), "one\n")
+        self.assertEqual(self.links.joinpath("example").readlink(), self.clone / "skills/example")
         self.assertEqual(self.git("config", "--get", "remote.origin.url", cwd=self.clone).strip(), SKILLS_URL)
 
     def test_moves_an_ssh_clone_to_https(self):
@@ -101,6 +110,43 @@ class GitHubRecipeTest(unittest.TestCase):
     def test_apm_install_passes_the_gh_token(self):
         self.assertEqual(self.just("apm-install").returncode, 0)
         self.assertEqual(self.calls.read_text(), "apm install -g token=test-token\n")
+
+    def test_migrates_existing_link_and_reconciles_after_collision(self):
+        self.links.mkdir(parents=True)
+        example = self.links / "example"
+        example.symlink_to(self.clone / "skills/example")
+        inode = example.lstat().st_ino
+        self.assertEqual(self.just("skills-pull").returncode, 0)
+        self.assertEqual(example.lstat().st_ino, inode)
+        self.git("mv", "skills/example", "skills/renamed", cwd=self.upstream)
+        self.git("commit", "-qm", "rename skill", cwd=self.upstream)
+        renamed = self.links / "renamed"
+        renamed.mkdir()
+        foreign = self.links / "foreign"
+        foreign.symlink_to("/third-party")
+        self.assertIn("occupied paths", self.just("skills-pull").stderr)
+        self.assertTrue(example.is_symlink())
+        renamed.rmdir()
+        shadow = self.links.parents[1] / ".agents/skills/renamed"
+        shadow.mkdir(parents=True)
+        result = self.just("skills-pull")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("shadows", result.stderr)
+        self.assertFalse(example.is_symlink())
+        self.assertEqual(renamed.readlink(), self.clone / "skills/renamed")
+        self.git("rm", "-r", "skills", cwd=self.upstream)
+        self.git("commit", "-qm", "retire skill", cwd=self.upstream)
+        self.assertEqual(self.just("skills-pull").returncode, 0)
+        self.assertFalse(renamed.is_symlink())
+        self.assertEqual(os.readlink(foreign), "/third-party")
+
+    def test_ineligible_hosts_do_not_install_skills(self):
+        shutil.rmtree(self.clone)
+        for host, variant in (("tinybox", "helm"), ("sazanka", "agent-sandbox")):
+            self.config.write_text(f'[data]\nhost = "{host}"\nvariant = "{variant}"\n')
+            self.assertIn("require a stem host", self.just("skills-pull").stderr)
+            self.assertFalse(self.clone.exists())
+            self.assertFalse(self.links.exists())
 
     def test_recipes_stop_without_a_gh_login(self):
         shutil.rmtree(self.clone)

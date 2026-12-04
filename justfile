@@ -62,30 +62,6 @@ apm-install: gh-login
     exec apm install -g
 
 # Stops on local changes or another branch; never resets, stashes or forces.
-# Clone iomz/skills for the ~/.claude/skills links, or fast-forward it to main.
+# Refresh the live clone and sync all personal skill links on stem hosts.
 skills-pull: gh-login
-    #!/bin/sh
-    set -eu
-    dir="$HOME/.local/share/agent-skills"
-    url=https://github.com/iomz/skills.git
-    # HTTPS through gh's credentials, so no SSH key is needed.
-    git_gh() { git -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }
-    if [ ! -e "$dir" ]; then
-        git_gh clone --branch main "$url" "$dir"
-        exit
-    fi
-    if [ "$(git -C "$dir" config --get remote.origin.url)" = git@github.com:iomz/skills.git ]; then
-        git -C "$dir" remote set-url origin "$url"
-    fi
-    branch=$(git -C "$dir" symbolic-ref --quiet --short HEAD || echo "detached HEAD")
-    if [ "$branch" != main ]; then
-        echo "skills-pull: $dir is on $branch, not main; switch back by hand" >&2
-        exit 1
-    fi
-    changes=$(git -C "$dir" status --porcelain)
-    if [ -n "$changes" ]; then
-        printf '%s\n' "$changes" >&2
-        echo "skills-pull: $dir has local changes; edit skills in a separate checkout" >&2
-        exit 1
-    fi
-    git_gh -C "$dir" pull --ff-only origin main
+    python3 -I scripts/skills-pull.py

@@ -23,7 +23,7 @@ It must not contain credentials, local state, history, caches, or machine-specif
   `~/.claude/AGENTS.md` is not a user-global instruction location.
   Do not track `~/.claude/settings.json`, skill contents, agents, hooks, plugins, sessions, or caches; APM deploys third-party skills, agents, and hooks there.
   The only write to `settings.json` is a run script that sets the `statusLine` keys to the managed wrapper.
-  Personal skills are chezmoi-managed links in `~/.claude/skills` into the `~/.local/share/agent-skills` clone of `iomz/skills`; never link to an editing checkout.
+  `just skills-pull` manages personal skill links in `~/.claude/skills` into the `~/.local/share/agent-skills` clone of `iomz/skills`; never link to an editing checkout.
 - In the `agent-sandbox` variant, Claude Cloud creates `~/.gitconfig` (commit signing), `~/.claude.json` (login and session state) and its synced skills before chezmoi runs.
   Deploy none of these and no `exact_` Claude directory there, so chezmoi does not replace or delete Cloud's copies.
 - On other variants, `~/.claude.json` holds login, IDs and per-project state, so never track the file.
