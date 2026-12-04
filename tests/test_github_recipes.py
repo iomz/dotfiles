@@ -12,7 +12,8 @@ SOURCE = Path(__file__).resolve().parents[1]
 SKILLS_URL = "https://github.com/iomz/skills.git"
 
 
-@unittest.skipUnless(shutil.which("just") and shutil.which("git"), "just and git required")
+@unittest.skipUnless(all(shutil.which(tool) for tool in ("just", "git", "chezmoi")),
+                     "just, git and chezmoi required")
 class GitHubRecipeTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="github-recipes-")
