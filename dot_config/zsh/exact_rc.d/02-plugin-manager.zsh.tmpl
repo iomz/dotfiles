@@ -42,6 +42,13 @@ if [[ -e ${ZI[BIN_DIR]}/zinit.zsh ]]; then
         autoload _zinit && \
         (( ${+_comps} )) && \
         _comps[zinit]=_zinit
+    # zinit's scheduler, also a chpwd hook, reads $1 unguarded. Under set -u, as in a
+    # ( set -eu ... ) block, that error ends the subshell at its first cd. Give the
+    # scheduler its own options, as zinit's other functions have.
+    if (( ${+functions[@zinit-scheduler]} )); then
+        functions[@zinit-scheduler]="setopt local_options unset no_err_exit
+${functions[@zinit-scheduler]}"
+    fi
 else
     log::error 'failed to find zinit installation'
 fi
