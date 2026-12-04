@@ -263,9 +263,14 @@ add-zsh-hook -Uz precmd reset_broken_terminal
 python_venv() {
     MYVENV=./venv
     # when you cd into a folder that contains $MYVENV
-    [[ -d $MYVENV ]] && source $MYVENV/bin/activate > /dev/null 2>&1
-    # when you cd into a folder that doesn't
-    [[ ! -d $MYVENV ]] && deactivate > /dev/null 2>&1
+    if [[ -d $MYVENV ]]; then
+        source $MYVENV/bin/activate > /dev/null 2>&1
+    # when you cd into a folder that doesn't, and a venv is active
+    elif (( ${+functions[deactivate]} )); then
+        deactivate > /dev/null 2>&1
+    fi
+    # A chpwd hook must not fail: under set -e, a failure ends the shell after any cd.
+    return 0
 }
 autoload -U add-zsh-hook
 add-zsh-hook chpwd python_venv
