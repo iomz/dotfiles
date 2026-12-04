@@ -30,6 +30,7 @@ Before pushing or rewriting commits, inspect `git log -1 --format=%B` and correc
 Do not rewrite history unless explicitly requested.
 
 Use authenticated `gh` directly for GitHub write operations.
+Wait for pull request reviews, checks, and state changes with `gh event listen --timeout` instead of polling loops; if `gh event` is missing or returns 403, fall back to `gh pr checks --watch` and tell the user. The gh-pr-flow skill, where installed, has the details.
 Do not push commits or branches unless explicitly authorized; permission to commit does not imply permission to push.
 Requests to publish, open a pull request, or update a remote pull request authorize pushing required commits.
 
