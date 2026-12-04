@@ -261,6 +261,9 @@ add-zsh-hook -Uz precmd reset_broken_terminal
 
 # python venv {{{
 python_venv() {
+    # A chpwd hook runs under the caller's options, such as a ( set -eu ... ) block.
+    # Use its own, so a missing activate script or an unset variable cannot end that shell.
+    setopt local_options no_err_exit unset
     MYVENV=./venv
     # when you cd into a folder that contains $MYVENV
     if [[ -d $MYVENV ]]; then
