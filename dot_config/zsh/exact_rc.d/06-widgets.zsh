@@ -19,6 +19,20 @@ insert-line-break() {
 }
 zle -N insert-line-break
 
+# Expand the ealias before the cursor, then insert the space.
+# Only names registered with ealias (20-aliases.zsh) expand.
+# _expand_alias leaves a name alone outside command position.
+ealias-expand-space() {
+    local word="${LBUFFER##*[[:space:];|&(]}"
+
+    if (( ${+_ealiases[$word]} && ${+widgets[_expand_alias]} )); then
+        zle _expand_alias
+    fi
+
+    zle self-insert
+}
+zle -N ealias-expand-space
+
 # File candidate generator for normal file picking.
 _fzf_file_candidates() {
     if whence file-picker-files >/dev/null 2>&1; then

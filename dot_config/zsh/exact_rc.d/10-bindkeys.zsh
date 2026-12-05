@@ -94,6 +94,7 @@ fi
 bindkey -M emacs '^I' expand-or-complete
 bindkey -M viins '^I' expand-or-complete
 bindkey ' ' self-insert
+bind_widget_if_exists ' ' ealias-expand-space
 bindkey -M emacs '^M' accept-line
 bindkey -M viins '^M' accept-line
 

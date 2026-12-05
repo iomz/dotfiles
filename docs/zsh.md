@@ -47,11 +47,18 @@ Files load in numeric order:
 | `08-completion.zsh` | `fpath`, `compinit`, completion styles |
 | `09-hooks.zsh` | shell hooks |
 | `10-bindkeys.zsh` | key bindings |
-| `20-aliases.zsh` | aliases |
+| `20-aliases.zsh` | aliases, `ealias` |
 | `21-dirs.zsh` | named directories |
 
 zinit manages zsh plugins, completion snippets, the Pure fallback prompt, zsh-autosuggestions, fast-syntax-highlighting, zeno and zsh-z.
 Standalone binaries and runtimes come from mise or the OS package manager instead, never from zinit.
+
+## Aliases
+
+`20-aliases.zsh` defines most aliases with `ealias`, which registers them for expansion.
+Typing space after an ealias in command position replaces it with its definition, so the command line and history show the real command.
+A plain `alias` never expands; type `\name` to skip expansion of an ealias once.
+`Ctrl+X a` expands any alias under the cursor.
 
 ## Prompt latency
 
