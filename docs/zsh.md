@@ -57,7 +57,8 @@ Standalone binaries and runtimes come from mise or the OS package manager instea
 
 `20-aliases.zsh` defines most aliases with `ealias`, which registers them for expansion.
 Typing space after an ealias in command position replaces it with its definition, so the command line and history show the real command.
-A plain `alias` never expands; type `\name` to skip expansion of an ealias once.
+A plain `alias` never expands, and redefining an ealias with `alias`, for example in `~/.zprofile`, stops its expansion.
+Type `\name` to skip expansion of an ealias once.
 `Ctrl+X a` expands any alias under the cursor.
 
 ## Prompt latency

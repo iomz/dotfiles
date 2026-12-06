@@ -20,12 +20,17 @@ insert-line-break() {
 zle -N insert-line-break
 
 # Expand the ealias before the cursor, then insert the space.
-# Only names registered with ealias (20-aliases.zsh) expand.
+# Only names registered with ealias (20-aliases.zsh) that still hold the
+# registered definition expand, so redefining one with alias stops it.
+# Expand only at the end of a word: _expand_alias takes the whole word,
+# which would drop the text after the cursor.
 # _expand_alias leaves a name alone outside command position.
 ealias-expand-space() {
     local word="${LBUFFER##*[[:space:];|&(]}"
 
-    if (( ${+_ealiases[$word]} && ${+widgets[_expand_alias]} )); then
+    if [[ -z "$RBUFFER" || "$RBUFFER" == [[:space:]]* ]] &&
+        (( ${+_ealiases[$word]} && ${+widgets[_expand_alias]} )) &&
+        [[ "${aliases[$word]-}" == "${_ealiases[$word]}" ]]; then
         zle _expand_alias
     fi
 

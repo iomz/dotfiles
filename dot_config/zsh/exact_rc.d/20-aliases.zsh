@@ -19,7 +19,7 @@ ealias() {
             return 1
         fi
         alias -- "$def" || return
-        _ealiases[${def%%=*}]=1
+        _ealiases[${def%%=*}]="${def#*=}"
     done
 }
 
