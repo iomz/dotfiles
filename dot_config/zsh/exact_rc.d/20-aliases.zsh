@@ -4,77 +4,104 @@
 #
 
 # +────────+
+# │ EALIAS │
+# +────────+
+# ealias defines an alias that the space widget (06-widgets.zsh) expands in
+# place, so the command line and history show the real command.
+# Usage: ealias name='command' [name='command' ...]
+typeset -gA _ealiases
+ealias() {
+    local def
+
+    for def in "$@"; do
+        if [[ "$def" != ?*=* ]]; then
+            print -u2 -r -- "ealias: expected name=value: $def"
+            return 1
+        fi
+        alias -- "$def" || return
+        _ealiases[${def%%=*}]="${def#*=}"
+    done
+}
+
+# +────────+
 # │ CONFIG │
 # +────────+
-alias cdot='cd "${XDG_DATA_HOME:-$HOME/.local/share}/chezmoi"'
-alias cdv='cd "${XDG_CONFIG_HOME:-$HOME/.config}/nvim"'
+ealias cdot='cd ~chezmoi'
+ealias cdv='cd ~nvim'
 
 # +───────────────────+
 # │ COMMAND SHORTCUTS │
 # +───────────────────+
-alias me='builtin print -P "%F{blue}$(whoami)%f @ %F{cyan}$(uname -a)%f"'
+ealias me='builtin print -P "%F{blue}$(whoami)%f @ %F{cyan}$(uname -a)%f"'
 
 # +───────+
 # │ MISC. │
 # +───────+
 #alias -- +x='chmod +x'
 #alias -- \?='which'
-alias gen-pwd='openssl rand -base64 32'
-alias show-env='print -lio $(env)'
-alias show-path='print -l ${(@s[:])PATH}'
-alias show-sys='echo OSTYPE=${OSTYPE} MACHTYPE=${MACHTYPE} CPUTYPE=${CPUTYPE} hardware=$(uname -m) processor=$(uname -p)'
+ealias gen-token='openssl rand -base64 32'
+ealias show-env='env | sort'
+ealias show-path='print -l $path'
+
+function show-sys {
+    print -r -- "$(uname -srm)"
+    case "$OSTYPE" in
+        darwin*)
+            sw_vers
+            ;;
+        linux*)
+            [[ -r /etc/os-release ]] && (. /etc/os-release && print -r -- "$PRETTY_NAME")
+            ;;
+    esac
+}
 
 # +──────────────+
 # │ NETWORK INFO │
 # +──────────────+
-alias show-open-tcp-ports='sudo lsof -i -n -P | grep TCP'
+if [[ "$OSTYPE" == darwin* ]]; then
+    ealias ports='sudo lsof -nP -iTCP -sTCP:LISTEN'
+else
+    ealias ports='sudo ss -tlnp'
+fi
 #alias ping='ping -c 10'
 
 # +─────────+
 # │ DEFAULT │
 # +─────────+
 if whence bat > /dev/null; then
-    alias bat="bat --color=always"
+    ealias bat="bat --color=always"
 fi
 
 # eza
 if whence eza > /dev/null; then
-    alias l='eza -blF'
-    alias la='eza -abghilmu'
+    ealias la='eza -abghilmu'
     #alias la="eza -alh --git --time-style long-iso"
-    alias ll="eza -lh  --git --time-style long-iso"
+    ealias ll="eza -lh  --git --time-style long-iso"
     #alias ll='eza -al'
-    alias ls='eza --git --group-directories-first'
+    ealias ls='eza --git --group-directories-first'
     #alias ls="eza"
-    alias tree='eza --tree'
+    ealias tree='eza --tree'
 elif whence gls > /dev/null; then
-    alias ls='gls --color=auto'
-    alias ll='ls -lh'
-    alias la='ls -alh'
+    ealias ls='gls --color=auto'
+    ealias ll='ls -lh'
+    ealias la='ls -alh'
 else
-    alias ll='ls -lh'
-    alias la='ls -alh'
+    ealias ll='ls -lh'
+    ealias la='ls -alh'
 fi
 
 # nvim
 if command nvim --version > /dev/null 2>&1; then
-    for i (v vi vim); do
-        alias $i="nvim"
-    done
-    alias vimdiff='nvim -d'
+    ealias vi='nvim' vim='nvim'
 fi
 
 # sed
 if whence gsed > /dev/null; then
-    alias sed='gsed'
+    ealias sed='gsed'
 fi
 
 # zellij
 if whence zellij > /dev/null; then
-    alias zj='zellij attach --create main'
-    alias za='zellij attach --create'
+    ealias zj='zellij attach --create main'
+    ealias za='zellij attach --create'
 fi
-
-# tail
-alias lt='tail -n 160'
-alias lr='less -R'

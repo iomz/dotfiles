@@ -56,6 +56,9 @@ zle -N edit-command-line
 bindkey '^xe'  edit-command-line
 bindkey '^x^e' edit-command-line
 
+# expand the alias under the cursor into its definition (compsys widget)
+bind_widget_if_exists '^xa' _expand_alias
+
 # emoji-cli
 if whence emoji::cli >/dev/null 2>&1; then
     zle -N emoji::cli
@@ -91,6 +94,7 @@ fi
 bindkey -M emacs '^I' expand-or-complete
 bindkey -M viins '^I' expand-or-complete
 bindkey ' ' self-insert
+bind_widget_if_exists ' ' ealias-expand-space
 bindkey -M emacs '^M' accept-line
 bindkey -M viins '^M' accept-line
 
