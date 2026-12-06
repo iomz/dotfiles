@@ -43,7 +43,7 @@ ealias gen-token='openssl rand -base64 32'
 ealias show-env='env | sort'
 ealias show-path='print -l $path'
 
-show-sys() {
+function show-sys {
     print -r -- "$(uname -srm)"
     case "$OSTYPE" in
         darwin*)
