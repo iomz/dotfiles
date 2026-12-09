@@ -244,10 +244,6 @@ darwin.brew = "bat-extras"
 darwin.brew = "blueutil"
 hosts = ["oxalis"]
 
-[tools.ccs]
-darwin.brew = "materkey/ccs/ccs"
-groups = ["stem"]
-
 [tools.cheat]
 darwin.brew = "cheat"
 

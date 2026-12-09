@@ -65,3 +65,11 @@ apm-install: gh-login
 # Refresh the live clone and sync all personal skill links on stem hosts.
 skills-pull: gh-login
     python3 -I scripts/skills-pull.py
+
+# Build the temporary OpenCode v2 reader locally on a Mac.
+ccs-install:
+    python3 -I scripts/install-ccs.py
+
+# Check a candidate release before switching away from the local build.
+ccs-check binary:
+    python3 -I scripts/check-ccs-opencode.py "{{binary}}"

@@ -1,0 +1,55 @@
+diff --git a/src/session/opencode.rs b/src/session/opencode.rs
+index 2ca55ab..a009ff8 100644
+--- a/src/session/opencode.rs
++++ b/src/session/opencode.rs
+@@ -147,11 +147,19 @@ pub fn parse_session_path(path: &str) -> Option<(PathBuf, String)> {
+ /// convention; `rusqlite::Error` stays internal to this module.
+ pub(crate) fn open_db(db_path: &Path) -> Result<Connection, String> {
+     let uri = format!("file:{}?mode=ro", db_path.to_string_lossy());
+-    Connection::open_with_flags(
++    let conn = Connection::open_with_flags(
+         uri,
+         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI,
+     )
+-    .map_err(|e| format!("opencode open_db({}): {e}", db_path.display()))
++    .map_err(|e| format!("opencode open_db({}): {e}", db_path.display()))?;
++    if conn
++        .table_exists(Some("main"), "session_v2")
++        .map_err(|e| e.to_string())?
++    {
++        conn.execute_batch(include_str!("opencode_v2.sql"))
++            .map_err(|e| format!("opencode v2 reader: {e}"))?;
++    }
++    Ok(conn)
+ }
+ 
+ /// Metadata for a single Opencode session as stored in the `session` table.
+diff --git a/src/session/opencode_v2.sql b/src/session/opencode_v2.sql
+new file mode 100644
+index 0000000..7be9eb0
+--- /dev/null
++++ b/src/session/opencode_v2.sql
+@@ -0,0 +1,23 @@
++-- Connection-local views let list, search and show share the same read-only
++-- adapter. OpenCode's on-disk schema and session IDs remain untouched.
++CREATE TEMP VIEW session AS SELECT * FROM main.session_v2;
++
++CREATE TEMP VIEW message AS
++SELECT id, session_id, time_created, json_object('role', type) AS data
++FROM main.session_message
++WHERE type IN ('user', 'assistant');
++
++-- User text lives on the message; assistant content lives in ordered parts.
++CREATE TEMP VIEW part AS
++SELECT id AS message_id, session_id, time_created, 0 AS id,
++       json_object('type', 'text', 'text', json_extract(data, '$.text')) AS data
++FROM main.session_message
++WHERE type = 'user'
++UNION ALL
++SELECT message_id, session_id, time_created, ordinal,
++       CASE WHEN type = 'tool' THEN
++           json_set(data, '$.tool', json_extract(data, '$.name'),
++                    '$.state.output', coalesce(json_extract(data, '$.state.content'),
++                                               json_extract(data, '$.state.error'), ''))
++       ELSE data END
++FROM main.session_part;

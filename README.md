@@ -120,6 +120,18 @@ Run `just` recipes from `~/.local/share/chezmoi`.
 | `just apm-install` | install the pinned third-party skills and plugins |
 | `just test` | run the unit tests |
 
+### OpenCode sessions in ccs on macOS
+
+On `oxalis` and `helianthus`, `just ccs-install` builds the pinned upstream `ccs` release with a temporary OpenCode v2 reader.
+It checks cross-project listing and transcript search before installing `~/.local/bin/ccs` as a link to `~/.local/share/ccs-local/ccs`.
+Use the recipe rather than `ccs update` while using the patch.
+
+To switch back, install or upgrade the official `materkey/apps/ccs` formula alongside the local build.
+Run `just ccs-check "$(brew --prefix materkey/apps/ccs)/bin/ccs"` to test the official binary against two synthetic projects.
+Once it passes, restore the Homebrew entry in `.chezmoidata/tools.toml` for Darwin stem hosts.
+On each Mac, unlink `~/.local/bin/ccs` only if it still points to `~/.local/share/ccs-local/ccs`, then run `rehash` in zsh and check `command -v ccs`.
+Both builds read the same session database; no export or import is needed.
+
 ## Tools and packages
 
 ### Who owns what
