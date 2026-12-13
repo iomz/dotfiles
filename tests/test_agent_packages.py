@@ -2,6 +2,7 @@
 
 import json
 import plistlib
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -23,14 +24,16 @@ class UpdateJobTest(unittest.TestCase):
         self.tools = self.root / "tools"
         self.tools.mkdir()
         self.calls = self.root / "calls"
-        self.env = {"HOME": str(self.root), "PATH": f"{self.tools}:/usr/bin:/bin"}
+        # Only the stubs and date: an installed gh, apm or codex would run instead.
+        (self.tools / "date").symlink_to(shutil.which("date"))
+        self.env = {"HOME": str(self.root), "PATH": str(self.tools)}
 
     def apm(self, body="exit 0"):
         stub(self.tools, "apm", f'echo "token=$GITHUB_APM_PAT" >> "{self.calls}"\n{body}',
              self.calls)
 
     def run_job(self):
-        result = subprocess.run(["sh", str(JOB)], env=self.env, text=True, capture_output=True)
+        result = subprocess.run(["/bin/sh", str(JOB)], env=self.env, text=True, capture_output=True)
         calls = self.calls.read_text().splitlines() if self.calls.exists() else []
         return result.returncode, calls
 
