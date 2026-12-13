@@ -9,13 +9,12 @@ dependencies:
   apm:
     - yusukebe/ax#8abbca2fc400c2ff4866248ba1ec9309b948812f
     - vercel-labs/skills/skills/find-skills#7407f3893ad4dceab546ac002c3ef806e4000c73
-    - ibelick/ui-skills/skills/ui-skills-root#49289efa4ce27c3c174f9c90731c6ce4013830eb
+    - ibelick/skills/skills/ui-skills-root#9cbc21ecaadc099e4ba6478b051b615cbe9d066a
     - typesafe-ai/skills/skills/typesafe-ai#65a39f393687675ce170e6094757de20370365b9
 {{ if ne (includeTemplate "variant" .) "agent-sandbox" }}
     - iomz/brain-vault/Skills/Common/brain-vault#ffafd45d85fb88bcc22274bb11d873527026114c
 {{ end }}
     - JuliusBrussee/caveman#70f4f34e834893ea9af9f4fc6022266bd56d18b1
-    - nanaism/yomiyasu#8d5abeebe2dd20c2db005deaddcc50be43c59c0a
 {{ if and (eq (includeTemplate "variant" .) "helm") (eq (includeTemplate "is-stem" .) "true") (eq .chezmoi.os "darwin") }}
     - microsoft/playwright-cli/skills/playwright-cli#c872a33cec77fa03c28fa7c6d1ad99d15d04ce42
 {{ end }}

@@ -196,7 +196,7 @@ To change the layout, edit the wrapper here; `SL_*` variables set in the `status
 | --- | --- | --- |
 | personal | private [`iomz/skills`](https://github.com/iomz/skills), cloned to `~/.local/share/agent-skills` | `just skills-pull` links each skill into `~/.claude/skills` |
 | third-party (`ax`, `find-skills`, `typesafe-ai`, `ui-skills-root`, and `playwright-cli` on macOS stem hosts) and `brain-vault` | upstream repositories, pinned by commit in `dot_apm/apm.yml.tmpl` | APM, into `~/.agents/skills` and `~/.claude/skills` |
-| Caveman and `yomiyasu` | upstream, pinned the same way | APM, as native Claude Code plugins under `~/.agents/plugins` |
+| Caveman | upstream, pinned the same way | APM, as a native Claude Code plugin under `~/.agents/plugins` and as skills in `~/.agents/skills` |
 
 chezmoi never tracks skill contents, APM output or its lockfile.
 OpenCode reads both `~/.agents/skills` and `~/.claude/skills` and prefers the `~/.agents` copy, so keep names unique across the two.
