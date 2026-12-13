@@ -1,0 +1,7 @@
+[Unit]
+Description=Update agent skills and plugins to their latest upstream commits
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/agent-packages-update
+Environment=PATH=%h/.local/share/mise/shims:%h/.local/bin:/home/linuxbrew/.linuxbrew/bin:/usr/local/bin:/usr/bin:/bin

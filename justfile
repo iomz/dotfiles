@@ -52,7 +52,7 @@ test-linux-host host="sazanka" platform="":
 gh-login:
     @gh auth status >/dev/null 2>&1 || { echo "Not logged in to GitHub: run gh auth login first" >&2; exit 1; }
 
-# Install the APM skills and plugins pinned in ~/.apm/apm.yml.
+# Install the APM skills and plugins listed in ~/.apm/apm.yml.
 apm-install: gh-login
     #!/bin/sh
     set -eu
