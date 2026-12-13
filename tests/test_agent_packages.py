@@ -148,6 +148,18 @@ class UpdateScheduleTest(unittest.TestCase):
         path = agent["EnvironmentVariables"]["PATH"].split(":")
         self.assertIn(f"{self.h.home}/.local/share/mise/shims", path)
         self.assertIn(str(BUNDLED_CODEX.parent), path)
+        # The Codex run script finds a CLI on the shell's PATH; the job must too.
+        for directory in (f"{self.h.home}/.local/bin", "/opt/homebrew/bin"):
+            self.assertIn(directory, path)
+
+    def test_systemd_service_gives_the_job_its_tools(self):
+        service = self.chezmoi("linux", "cat",
+                               str(self.h.home / ".config/systemd/user/agent-packages-update.service"))
+        line = next(l for l in service.splitlines() if l.startswith("Environment=PATH="))
+        path = line.removeprefix("Environment=PATH=").split(":")
+        for directory in ("%h/.local/share/mise/shims", "%h/.local/bin",
+                          "/home/linuxbrew/.linuxbrew/bin"):
+            self.assertIn(directory, path)
 
     def run_linux_loader(self, systemctl):
         tools = self.h.root / "tools"
