@@ -46,6 +46,7 @@ With the standard **Sign in with ChatGPT** login it shows **Using ChatGPT plan**
 For percentages and quota recovery, choose **Codex device code (legacy)** or **Codex browser (legacy)** under `/connect` → OpenAI; nothing switches the login for you.
 
 The Caveman server plugin reads `~/.agents/skills/caveman/SKILL.md`, so a new host needs `just apm-install` (and `just skills-pull`) and a `/reload`.
+pstack's skills come from Codex's plugin cache through `skills` in `opencode.jsonc`, so they appear once Codex has installed pstack; see the README's [Plugin marketplaces](../README.md#plugin-marketplaces).
 A missing Caveman skill shows as a plugin error and as `skill missing` in the dashboard's Caveman panel.
 
 ## Codex quota recovery

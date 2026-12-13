@@ -1,0 +1,18 @@
+{{- /* Without a Codex CLI the script renders empty, so the apply goes on and a
+     later apply runs it once the ChatGPT app or the CLI is installed. */ -}}
+{{- $codex := lookPath "codex" -}}
+{{- $bundled := "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex" -}}
+{{- if and (not $codex) (stat $bundled) }}{{ $codex = $bundled }}{{ end -}}
+{{ if and (eq (includeTemplate "is-stem" .) "true") $codex -}}
+#!/bin/sh
+# Registers Codex plugin marketplaces and installs their plugins with the
+# Codex CLI, which owns ~/.codex/config.toml; that file stays out of chezmoi.
+# Both commands succeed when the work is already done. Codex and the daily
+# agent-packages-update job keep the marketplaces and plugins current.
+set -eu
+codex={{ $codex | squote }}
+
+# pstack's Claude Code build installs in Codex as it is.
+"$codex" plugin marketplace add cursor/plugins --sparse .claude-plugin --sparse harness/pstack
+"$codex" plugin add pstack@cursor-plugins
+{{ end -}}

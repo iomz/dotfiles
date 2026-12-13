@@ -1,4 +1,4 @@
-"""Daily agent package updates, with stub CLIs."""
+"""Daily agent package updates and Codex plugin registration, with stub CLIs."""
 
 import json
 import plistlib
@@ -67,6 +67,48 @@ class UpdateJobTest(unittest.TestCase):
 
     def test_skips_missing_tools(self):
         self.assertEqual(self.run_job(), (0, []))
+
+
+@unittest.skipUnless(CHEZMOI, "chezmoi required")
+class CodexPluginsTest(unittest.TestCase):
+    def setUp(self):
+        self.h = ChezmoiHome(self)
+        tools = self.h.root / "tools"
+        tools.mkdir()
+        self.calls = self.h.root / "calls"
+        self.codex = stub(tools, "codex", calls=self.calls)
+        self.h.env["PATH"] = f"{tools}:/usr/bin:/bin"
+
+    def render(self, host, variant="helm"):
+        self.h.configure(host, variant)
+        return self.h.run("cat", str(self.h.home / "codex-plugins.sh")).stdout
+
+    def test_stem_hosts_install_pstack_with_the_codex_cli(self):
+        script = self.h.root / "codex-plugins.sh"
+        script.write_text(self.render("sazanka"))
+        subprocess.run(["sh", str(script)], env=self.h.env, check=True, capture_output=True)
+        self.assertEqual(self.calls.read_text().splitlines(), [
+            "codex plugin marketplace add cursor/plugins --sparse .claude-plugin --sparse harness/pstack",
+            "codex plugin add pstack@cursor-plugins",
+        ])
+
+    def test_leaf_hosts_and_sandboxes_get_no_script(self):
+        self.assertEqual(self.render("tinybox").strip(), "")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.render("sazanka", "agent-sandbox")
+
+    @unittest.skipIf(BUNDLED_CODEX.exists(), "this machine has the ChatGPT app's Codex CLI")
+    def test_without_a_codex_cli_the_script_renders_empty(self):
+        self.codex.unlink()
+        self.assertEqual(self.render("sazanka").strip(), "")
+
+    def test_opencode_reads_pstack_from_the_codex_plugin_cache(self):
+        self.h.configure("sazanka")
+        text = self.h.run("cat", str(self.h.home / ".config/opencode/opencode.jsonc")).stdout
+        config = json.loads("\n".join(
+            line for line in text.splitlines() if not line.lstrip().startswith("//")))
+        self.assertEqual(config["skills"],
+                         [f"{self.h.home}/.codex/plugins/cache/cursor-plugins/pstack"])
 
 
 @unittest.skipUnless(CHEZMOI, "chezmoi required")

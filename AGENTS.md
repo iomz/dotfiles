@@ -16,6 +16,7 @@ It must not contain credentials, local state, history, caches, or machine-specif
 - Keep generated, vendored, and system-managed content out of Git unless there is a clear reason to own it here.
 - For Codex, track repo/global instruction files and personal custom skills only.
   Do not track `~/.codex/config.toml`, hooks, sessions, auth, caches, or `~/.codex/skills/.system`.
+  Add plugin marketplaces and plugins to it only through the Codex CLI, from a run script; never edit the file directly.
 - Global instructions for Codex and Claude Code share one canonical tool-neutral source, `.chezmoitemplates/AGENTS.md`.
   `private_dot_codex/AGENTS.md.tmpl` appends Codex-only rules and `private_dot_claude/CLAUDE.md.tmpl` renders the neutral text at Claude's required user-global path.
   Put tool-specific rules in the matching template, not in the shared file.
@@ -23,6 +24,8 @@ It must not contain credentials, local state, history, caches, or machine-specif
   `~/.claude/AGENTS.md` is not a user-global instruction location.
   Do not track `~/.claude/settings.json`, skill contents, agents, hooks, plugins, sessions, or caches; APM deploys third-party skills, agents, and hooks there.
   chezmoi's only write to `settings.json` is a run script that sets the `statusLine` keys to the managed wrapper; APM adds and removes its own marketplace and plugin entries there.
+  Plugins from Git marketplaces, such as pstack, come through claude.ai's plugin sync; never install a plugin there that APM also deploys, or its hooks run twice.
+  claude.ai reads pstack from the `iomz/cursor-plugins` fork, which the daily job fast-forwards from `cursor/plugins`; never commit to the fork.
   `just skills-pull` manages personal skill links in `~/.claude/skills` into the `~/.local/share/agent-skills` clone of `iomz/skills`; never link to an editing checkout.
 - In the `agent-sandbox` variant, Claude Cloud creates `~/.gitconfig` (commit signing), `~/.claude.json` (login and session state) and its synced skills before chezmoi runs.
   Deploy none of these and no `exact_` Claude directory there, so chezmoi does not replace or delete Cloud's copies.

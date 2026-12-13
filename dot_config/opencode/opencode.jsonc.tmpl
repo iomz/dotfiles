@@ -2,6 +2,9 @@
   "$schema": "https://opencode.ai/config.json",
   "update": "auto",
   "lsp": false,
+  // pstack's skills, from the Codex plugin cache that codex-plugins.sh fills and
+  // Codex upgrades. Where Codex is absent, OpenCode skips the missing path.
+  "skills": ["{{ .chezmoi.homeDir }}/.codex/plugins/cache/cursor-plugins/pstack"],
   "agents": {
     "plan": { "color": "#a0e4ee" }
   },

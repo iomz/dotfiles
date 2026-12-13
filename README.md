@@ -197,6 +197,7 @@ To change the layout, edit the wrapper here; `SL_*` variables set in the `status
 | personal | private [`iomz/skills`](https://github.com/iomz/skills), cloned to `~/.local/share/agent-skills` | `just skills-pull` links each skill into `~/.claude/skills` |
 | third-party (`ax`, `find-skills`, `typesafe-ai`, `ui-skills-root`, and `playwright-cli` on macOS stem hosts) and `brain-vault` | upstream default branches, listed in `dot_apm/apm.yml.tmpl` | APM, into `~/.agents/skills` and `~/.claude/skills` |
 | Caveman | upstream default branch, listed the same way | APM, as a native Claude Code plugin under `~/.agents/plugins` and as skills in `~/.agents/skills` |
+| pstack | the [`cursor/plugins`](https://github.com/cursor/plugins) plugin marketplace, which claude.ai reads through the [`iomz/cursor-plugins`](https://github.com/iomz/cursor-plugins) fork | claude.ai for the Claude app, Cowork and Claude Code; the Codex CLI for Codex and OpenCode |
 
 chezmoi never tracks skill contents, APM output or its lockfile.
 OpenCode reads both `~/.agents/skills` and `~/.claude/skills` and prefers the `~/.agents` copy, so keep names unique across the two.
@@ -225,9 +226,24 @@ To hold a package back, pin it again as `owner/repo#<commit>` with `chezmoi edit
 The job logs to `~/Library/Logs/agent-packages-update.log` on macOS and to `journalctl --user -u agent-packages-update` on Linux.
 Older APM releases cannot deploy Caveman's plugin hooks; bump APM with `just tool-bump apm-cli` first when needed.
 
+### Plugin marketplaces
+
+pstack reaches every harness from the `cursor/plugins` marketplace:
+
+- Claude app, Cowork and Claude Code: on claude.ai's plugins page, add `iomz/cursor-plugins` with Add marketplace, turn on Sync automatically, then install pstack.
+  Sync automatically needs the Claude GitHub App on the marketplace's repository, and only `cursor` can install it on `cursor/plugins`, so the app has access to the fork alone.
+  The daily job fast-forwards the fork with `gh repo sync`, and each push makes claude.ai sync; a commit of its own on the fork would stop the fast-forward.
+  Claude Code loads it as `pstack@synced` at each start when signed in with the claude.ai account.
+- Codex: on stem hosts `run_onchange_after_codex-plugins.sh.tmpl` adds the marketplace and installs pstack with the Codex CLI, which the ChatGPT app bundles.
+  Codex upgrades Git marketplaces itself, and the daily job runs the same upgrade.
+- OpenCode: `skills` in `opencode.jsonc` reads pstack from Codex's plugin cache, `~/.codex/plugins/cache/cursor-plugins/pstack`.
+
+Install Caveman through APM only: a claude.ai copy would load next to APM's, and each hook would run twice.
+
 ### Codex
 
 Only `~/.codex/AGENTS.md` is tracked; `config.toml`, auth, hooks, sessions and `~/.codex/skills/.system/` stay local.
+Plugin marketplaces reach `config.toml` only through the Codex CLI, from a run script; see [Plugin marketplaces](#plugin-marketplaces).
 Caveman for Codex needs a local `~/.codex/hooks.json` SessionStart hook, and the local `config.toml` should include:
 
 ```toml
