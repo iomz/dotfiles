@@ -90,7 +90,7 @@ class ClaudeCloudTest(unittest.TestCase):
                 self.assertTrue(codex.startswith(common + "\n\n# Codex\n"))
                 manifest = self.chezmoi("--override-data", override, "cat",
                                         str(self.home / ".apm/apm.yml")).stdout
-                self.assertIn("iomz/brain-vault/Skills/Common/brain-vault#", manifest)
+                self.assertIn("iomz/brain-vault/Skills/Common/brain-vault", manifest)
                 self.assertNotIn("iomz/skills", manifest)
                 self.chezmoi("--override-data", override, "apply", "--dry-run")
 

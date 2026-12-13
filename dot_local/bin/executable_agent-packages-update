@@ -1,0 +1,30 @@
+#!/bin/sh
+# Bring agent skills and plugins to their latest upstream commits: APM
+# packages first, then the fork that claude.ai syncs pstack from, then Codex
+# plugin marketplaces, whose pstack copy OpenCode also reads. launchd on macOS
+# and a systemd user timer on Linux start it daily, with a PATH that supplies
+# apm, gh and codex; a missing tool is skipped.
+set -u
+status=0
+echo "== $(date '+%Y-%m-%dT%H:%M:%S%z') agent-packages-update"
+
+if command -v apm >/dev/null 2>&1; then
+    # APM reads private sources such as iomz/brain-vault with the gh token.
+    if [ -z "${GITHUB_APM_PAT:-}" ] && token=$(gh auth token 2>/dev/null); then
+        GITHUB_APM_PAT=$token
+        export GITHUB_APM_PAT
+    fi
+    apm update -g --yes || status=1
+fi
+
+if command -v gh >/dev/null 2>&1; then
+    # claude.ai syncs its pstack marketplace on each push to this fork of
+    # cursor/plugins. The sync only fast-forwards, so nothing is committed to it.
+    gh repo sync iomz/cursor-plugins || status=1
+fi
+
+if command -v codex >/dev/null 2>&1; then
+    codex plugin marketplace upgrade || status=1
+fi
+
+exit "$status"

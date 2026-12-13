@@ -22,7 +22,7 @@ It must not contain credentials, local state, history, caches, or machine-specif
 - For Claude Code, track only `~/.claude/CLAUDE.md`, generated from the canonical shared source.
   `~/.claude/AGENTS.md` is not a user-global instruction location.
   Do not track `~/.claude/settings.json`, skill contents, agents, hooks, plugins, sessions, or caches; APM deploys third-party skills, agents, and hooks there.
-  The only write to `settings.json` is a run script that sets the `statusLine` keys to the managed wrapper.
+  chezmoi's only write to `settings.json` is a run script that sets the `statusLine` keys to the managed wrapper; APM adds and removes its own marketplace and plugin entries there.
   `just skills-pull` manages personal skill links in `~/.claude/skills` into the `~/.local/share/agent-skills` clone of `iomz/skills`; never link to an editing checkout.
 - In the `agent-sandbox` variant, Claude Cloud creates `~/.gitconfig` (commit signing), `~/.claude.json` (login and session state) and its synced skills before chezmoi runs.
   Deploy none of these and no `exact_` Claude directory there, so chezmoi does not replace or delete Cloud's copies.
@@ -31,7 +31,8 @@ It must not contain credentials, local state, history, caches, or machine-specif
 - Treat `~/.agents/skills` as a shared deployment surface.
   Track nothing there: personal skills are linked from `~/.claude/skills`, and a same-named copy here shadows the link in OpenCode.
   Keep third-party skills, installer lock files, and package-manager output outside chezmoi.
-- If APM manages shared skills, chezmoi may track an inspected public-safe manifest with pinned SHAs, but never the generated `~/.apm/apm.lock.yaml`, `~/.apm/apm_modules` or deployed copies.
+- If APM manages shared skills, chezmoi may track an inspected public-safe manifest, but never the generated `~/.apm/apm.lock.yaml`, `~/.apm/apm_modules` or deployed copies.
+  Manifest entries follow their default branch and the daily `agent-packages-update` job updates them; pin a commit only to hold a package back.
 
 ## Chezmoi Rules
 

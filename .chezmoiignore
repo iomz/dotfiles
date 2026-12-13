@@ -99,6 +99,20 @@ Library/**
 .gnupg/**
 {{ end }}
 
+# Daily agent package updates run where APM is installed: stem hosts
+{{ if ne (includeTemplate "is-stem" .) "true" }}
+.local/bin/agent-packages-update
+Library/LaunchAgents/io.github.iomz.agent-packages-update.plist
+.config/systemd/user/agent-packages-update.service
+.config/systemd/user/agent-packages-update.timer
+{{ end }}
+
+# systemd user units are for Linux
+{{ if ne .chezmoi.os "linux" }}
+.config/systemd
+.config/systemd/**
+{{ end }}
+
 {{ if eq (includeTemplate "variant" .) "agent-sandbox" }}
 # An agent sandbox, not a helm host. Allow parents explicitly as well.
 **

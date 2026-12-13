@@ -117,7 +117,7 @@ Run `just` recipes from `~/.local/share/chezmoi`.
 | `just tool-move <name> mise\|brew` | move a macOS tool between mise and Homebrew |
 | `just tool-check` | validate the inventory and preview the diff |
 | `just skills-pull` | refresh personal skills and sync their links |
-| `just apm-install` | install the pinned third-party skills and plugins |
+| `just apm-install` | install the third-party skills and plugins now, ahead of the daily update |
 | `just test` | run the unit tests |
 
 ### OpenCode sessions in ccs on macOS
@@ -195,8 +195,8 @@ To change the layout, edit the wrapper here; `SL_*` variables set in the `status
 | Skills | Source | Deployed by |
 | --- | --- | --- |
 | personal | private [`iomz/skills`](https://github.com/iomz/skills), cloned to `~/.local/share/agent-skills` | `just skills-pull` links each skill into `~/.claude/skills` |
-| third-party (`ax`, `find-skills`, `typesafe-ai`, `ui-skills-root`, and `playwright-cli` on macOS stem hosts) and `brain-vault` | upstream repositories, pinned by commit in `dot_apm/apm.yml.tmpl` | APM, into `~/.agents/skills` and `~/.claude/skills` |
-| Caveman | upstream, pinned the same way | APM, as a native Claude Code plugin under `~/.agents/plugins` and as skills in `~/.agents/skills` |
+| third-party (`ax`, `find-skills`, `typesafe-ai`, `ui-skills-root`, and `playwright-cli` on macOS stem hosts) and `brain-vault` | upstream default branches, listed in `dot_apm/apm.yml.tmpl` | APM, into `~/.agents/skills` and `~/.claude/skills` |
+| Caveman | upstream default branch, listed the same way | APM, as a native Claude Code plugin under `~/.agents/plugins` and as skills in `~/.agents/skills` |
 
 chezmoi never tracks skill contents, APM output or its lockfile.
 OpenCode reads both `~/.agents/skills` and `~/.claude/skills` and prefers the `~/.agents` copy, so keep names unique across the two.
@@ -212,15 +212,17 @@ The recipe clones over HTTPS with the `gh` login, later fast-forwards `main`, an
 
 ### Third-party skills and plugins
 
-`just apm-install` runs `apm install -g` with the `gh` token, which private `iomz/brain-vault` needs.
-Updates are manual and reviewed:
+APM packages follow their upstream default branch, and `~/.apm/apm.lock.yaml` records the commit each host runs.
+On stem hosts `~/.local/bin/agent-packages-update` updates them daily; launchd starts it on macOS and a systemd user timer on Linux.
+It runs `apm update -g --yes` with the `gh` token, which private `iomz/brain-vault` needs, then `gh repo sync iomz/cursor-plugins` and `codex plugin marketplace upgrade`.
+`apm update` also removes packages that have left the manifest and drops their plugins from `enabledPlugins` in Claude Code's `settings.json`.
+Claude Code then lists such a plugin as disabled until `claude plugin uninstall <name>@<marketplace>` removes it.
+Claude Code reads APM's plugins in place from `~/.agents/plugins`, so a new session runs the new version.
+`just apm-install` installs the manifest at once, for example on a new host.
 
-1. `apm outdated -g` lists candidates; "outdated" and "unknown" do not prove a skill changed.
-2. Read the upstream diff, especially hook code, which runs on every session.
-3. Change only that pin with `chezmoi edit ~/.apm/apm.yml`, then `chezmoi apply ~/.apm/apm.yml` and `just apm-install`.
-4. Ask a new Claude Code session whether Caveman is active, then commit.
-
-Never run `apm update -g --yes` as a routine.
+Updates land without review, and Caveman's hooks run in every Claude Code session, so a bad upstream commit runs at the next session start.
+To hold a package back, pin it again as `owner/repo#<commit>` with `chezmoi edit ~/.apm/apm.yml`, then apply and run `just apm-install`.
+The job logs to `~/Library/Logs/agent-packages-update.log` on macOS and to `journalctl --user -u agent-packages-update` on Linux.
 Older APM releases cannot deploy Caveman's plugin hooks; bump APM with `just tool-bump apm-cli` first when needed.
 
 ### Codex
