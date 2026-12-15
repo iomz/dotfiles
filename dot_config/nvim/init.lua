@@ -33,7 +33,8 @@ if is_set_theme_file_readable then
 end
 
 -- Use OSC 52 clipboard when running over SSH.
-if vim.env.SSH_TTY or vim.env.SSH_CONNECTION then
+local over_ssh = vim.env.SSH_TTY or vim.env.SSH_CONNECTION
+if over_ssh then
   vim.g.clipboard = {
     name = "OSC 52",
     copy = {
@@ -46,7 +47,16 @@ if vim.env.SSH_TTY or vim.env.SSH_CONNECTION then
     },
   }
 
-  vim.opt.clipboard = "unnamedplus"
+  -- Mirror yanks without making ordinary puts wait for a terminal clipboard read.
+  vim.api.nvim_create_autocmd("TextYankPost", {
+    group = vim.api.nvim_create_augroup("SshClipboard", { clear = true }),
+    callback = function()
+      local event = vim.v.event
+      if event.operator == "y" and event.regname == "" then
+        vim.fn.setreg("+", event.regcontents, event.regtype)
+      end
+    end,
+  })
 end
 
 -- lazy.vim
@@ -96,6 +106,6 @@ local is_mac = has "macunix"
 local is_win = has "win32"
 local is_wsl = has "wsl"
 
-if is_mac == 1 then require('config.platform.macos') end
+if is_mac == 1 and not over_ssh then require('config.platform.macos') end
 if is_win == 1 then require('config.platform.windows') end
 if is_wsl == 1 then require('config.platform.wsl') end
