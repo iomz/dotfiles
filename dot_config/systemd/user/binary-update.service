@@ -1,0 +1,7 @@
+[Unit]
+Description=Update vendor binaries with their own update commands
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/binary-update
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin

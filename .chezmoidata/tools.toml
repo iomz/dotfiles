@@ -13,13 +13,18 @@
 # install script, e.g. { url = "https://...", args = [...], creates = "~/..." }:
 # an apply runs it while the `creates` file is missing, and the tool then
 # updates itself. A script is the only manager in its OS table.
+# `darwin.binary` or `linux.binary` downloads a vendor's release binary,
+# e.g. { url = "https://...", creates = "~/.local/bin/...", update = [...] }:
+# an apply installs it at `creates` while that file is missing, and the
+# daily binary-update job runs the optional `update` command. A binary is
+# the only manager in its OS table.
 #
 # Sections (mise, macOS and Linux, macOS, Linux packages, vendor install
-# scripts), name order and key order are derived; just tool-* recipes and
+# scripts, vendor binaries), name order and key order are derived; just tool-* recipes and
 # just tool-fmt maintain them.
 #
 # Rendered into ~/.config/mise/config.toml, the package install script and
-# the vendor install script runner.
+# the vendor install runner and the binary-update job.
 # Edit this file, not the rendered output.
 
 [hosts.helianthus]
@@ -155,10 +160,6 @@ groups = ["stem"]
 [tools.uv]
 mise = "0.13.9"
 groups = ["stem"]
-
-[tools.yt-dlp]
-mise = "2026.12.12"
-hosts = ["helianthus", "oxalis"]
 
 [tools.zellij]
 mise = "0.46.0"
@@ -568,8 +569,15 @@ groups = ["stem"]
 darwin.script = { url = "https://opencode.ai/v2/install", args = ["--no-modify-path"], creates = "~/.opencode/bin/opencode" }
 groups = ["stem"]
 
+# --- Vendor binaries ----------------------------------------------------
+
+[tools.yt-dlp]
+darwin.binary = { url = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos", creates = "~/.local/bin/yt-dlp", update = ["yt-dlp", "-U"] }
+groups = ["stem"]
+
 # --- Homebrew guard -----------------------------------------------------
-# Interactive zsh forbids Homebrew formulae named like mise-owned tools.
+# Interactive zsh forbids Homebrew formulae named like mise-owned tools
+# and vendor binaries.
 # Entries with `homebrew_guard = false` are left out.
 # These extra names have no mise entry of their own: python3 and ruby are carried
 # over from the previous hand-written list, zsh must stay the system one,

@@ -22,7 +22,7 @@ class InstallScriptsTest(unittest.TestCase):
         self.bin = self.root / "bin"
         self.bin.mkdir()
         # PATH holds only stubs and the utilities the script and stubs need.
-        for tool in ("cat", "mkdir", "mktemp", "rm"):
+        for tool in ("cat", "chmod", "mkdir", "mktemp", "mv", "rm"):
             (self.bin / tool).symlink_to(shutil.which(tool))
         self.stub("curl", 'while [ "$1" != -o ]; do shift; done; : > "$2"')
         # An "installer" creates the file listed for its tool under $CREATES.
@@ -58,7 +58,8 @@ class InstallScriptsTest(unittest.TestCase):
         script.write_text(self.render(**kwargs))
         (self.root / "tmp").mkdir(exist_ok=True)
         for name, tool in self.tools.items():
-            vendor = tool.get(kwargs.get("os_name", "darwin"), {}).get("script")
+            table = tool.get(kwargs.get("os_name", "darwin"), {})
+            vendor = table.get("script") or table.get("binary")
             if vendor:
                 (self.creates / name).write_text(vendor["creates"].replace("~", str(self.home), 1))
         env = dict(os.environ, PATH=str(self.bin), TMPDIR=str(self.root / "tmp"),
@@ -82,6 +83,20 @@ class InstallScriptsTest(unittest.TestCase):
         self.assertRegex(calls, r"bash \S+/beta --quiet\n")
         self.assertTrue((self.home / ".alpha/bin/alpha").exists())
         self.assertEqual(list((self.root / "tmp").iterdir()), [], "downloads are removed")
+
+    def test_installs_a_binary_at_its_creates_path(self):
+        self.tools["delta"] = {"darwin": {"binary": {"url": "https://d.example/delta",
+                                                     "creates": "~/.local/bin/delta",
+                                                     "update": ["delta", "-U"]}},
+                               "groups": ["stem"]}
+        status, stderr = self.run_script()
+        self.assertEqual(status, 0, stderr)
+        delta = self.home / ".local/bin/delta"
+        self.assertTrue(delta.exists())
+        self.assertTrue(os.access(delta, os.X_OK))
+        self.assertIn("https://d.example/delta", self.calls.read_text())
+        self.assertNotRegex(self.calls.read_text(), r"bash \S+/delta")
+        self.assertEqual(self.render().strip(), "")
 
     def test_renders_empty_once_every_tool_exists(self):
         self.run_script()
