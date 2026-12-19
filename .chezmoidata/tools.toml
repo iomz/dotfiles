@@ -43,21 +43,21 @@ groups = ["stem"]
 
 [tools.ansible]
 mise_id = "pipx:ansible"
-mise = { version = "15.0.0", uvx = false, pipx_args = "--include-deps" }
+mise = { version = "15.1.0", uvx = false, pipx_args = "--include-deps" }
 groups = ["stem"]
 
 [tools.apm-cli]
 mise_id = "pipx:apm-cli"
-mise = "0.38.0"
+mise = "0.42.0"
 groups = ["stem"]
 
 [tools.bat]
-mise = "0.26.1"
+mise = "0.27.0"
 groups = ["stem"]
 
 [tools.bitwarden-cli]
 mise_id = "npm:@bitwarden/cli"
-mise = "2026.11.0"
+mise = "2026.11.2"
 groups = ["stem"]
 
 [tools.bun]
@@ -70,7 +70,7 @@ mise = "3.4.1"
 groups = ["stem"]
 
 [tools.deno]
-mise = "2.9.8"
+mise = "2.9.9"
 groups = ["stem"]
 
 [tools.direnv]
@@ -82,7 +82,7 @@ mise = "10.5.2"
 groups = ["stem"]
 
 [tools.gh]
-mise = "2.105.0"
+mise = "2.108.0"
 groups = ["stem"]
 
 [tools.ghq]
@@ -90,15 +90,15 @@ mise = "1.12.0"
 groups = ["stem"]
 
 [tools.glab]
-mise = "1.131.0"
+mise = "1.140.0"
 groups = ["stem"]
 
 [tools.go]
-mise = "1.27.4"
+mise = "1.27.5"
 groups = ["stem"]
 
 [tools.golangci-lint]
-mise = "2.15.0"
+mise = "2.16.0"
 groups = ["stem"]
 
 [tools.just]
@@ -113,32 +113,32 @@ homebrew_guard = false
 groups = ["stem"]
 
 [tools.neovim]
-mise = "0.12.6"
+mise = "0.13.0"
 groups = ["stem"]
 
 [tools.node]
-mise = "26.13.1"
+mise = "26.15.1"
 groups = ["stem"]
 
 [tools.pipx]
-mise = "1.18.19"
+mise = "1.21.8"
 groups = ["stem"]
 
 [tools.playwright-cli]
 mise_id = "npm:@playwright/cli"
-mise = { version = "0.1.25", os = ["macos"] }
+mise = { version = "0.1.27", os = ["macos"] }
 groups = ["stem"]
 
 [tools.pnpm]
-mise = "12.21.0"
+mise = "12.30.1"
 groups = ["stem"]
 
 [tools.python]
-mise = "3.15.2"
+mise = "3.15.3"
 groups = ["stem"]
 
 [tools.rclone]
-mise = "1.76.0"
+mise = "1.76.1"
 groups = ["stem"]
 
 [tools.restic]
@@ -146,23 +146,23 @@ mise = "0.20.0"
 groups = ["stem"]
 
 [tools.ripgrep]
-mise = "15.2.0"
+mise = "16.0.0"
 groups = ["stem"]
 
 [tools.starship]
-mise = "1.27.0"
+mise = "1.28.0"
 groups = ["stem"]
 
 [tools.tree-sitter]
-mise = "0.27.2"
+mise = "0.27.3"
 groups = ["stem"]
 
 [tools.uv]
-mise = "0.13.9"
+mise = "0.14.0"
 groups = ["stem"]
 
 [tools.zellij]
-mise = "0.46.0"
+mise = "0.46.1"
 groups = ["stem"]
 
 # --- macOS and Linux packages -------------------------------------------
