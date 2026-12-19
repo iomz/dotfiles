@@ -156,6 +156,10 @@ groups = ["stem"]
 mise = "0.13.9"
 groups = ["stem"]
 
+[tools.yt-dlp]
+mise = "2026.12.12"
+hosts = ["helianthus", "oxalis"]
+
 [tools.zellij]
 mise = "0.46.0"
 groups = ["stem"]
@@ -411,10 +415,6 @@ hosts = ["oxalis"]
 [tools.xmlto]
 darwin.brew = "xmlto"
 hosts = ["oxalis"]
-
-[tools.yt-dlp]
-darwin.brew = "yt-dlp"
-groups = ["stem"]
 
 [tools.zig]
 darwin.brew = "zig"
