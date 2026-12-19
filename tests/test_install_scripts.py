@@ -98,6 +98,25 @@ class InstallScriptsTest(unittest.TestCase):
         self.assertNotRegex(self.calls.read_text(), r"bash \S+/delta")
         self.assertEqual(self.render().strip(), "")
 
+    def test_a_failed_binary_download_leaves_nothing_installed(self):
+        self.tools = {"delta": {"darwin": {"binary": {"url": "https://d.example/delta",
+                                                      "creates": "~/.local/bin/delta"}},
+                                "groups": ["stem"]}}
+        self.stub("curl", 'while [ "$1" != -o ]; do shift; done; echo part > "$2"; exit 18')
+        status, stderr = self.run_script()
+        self.assertEqual(status, 0)
+        self.assertIn("failed: delta", stderr)
+        self.assertEqual(list((self.home / ".local/bin").iterdir()), [])
+
+    def test_arguments_reach_the_installer_literally(self):
+        self.tools = {"alpha": {"darwin": {"script": {"url": "https://a.example/install",
+                                                      "args": ["--label=$HOME", "it's"],
+                                                      "creates": "~/.alpha/bin/alpha"}},
+                                "groups": ["stem"]}}
+        status, stderr = self.run_script()
+        self.assertEqual(status, 0, stderr)
+        self.assertRegex(self.calls.read_text(), r"alpha --label=\$HOME it's\n")
+
     def test_renders_empty_once_every_tool_exists(self):
         self.run_script()
         self.assertEqual(self.render().strip(), "")

@@ -43,18 +43,21 @@ script() {
   failed="$failed $name"
 }
 
+# Stage the binary next to `creates`, so the final rename is atomic and a
+# failed download never leaves a partial file that looks installed.
 binary() {
   name=$1 url=$2 creates=$3
-  file="$dir/$name"
-  if download "$file" "$url" && chmod +x "$file" && mkdir -p "${creates%/*}" &&
-    mv "$file" "$creates"; then
+  staged="$creates.partial"
+  if mkdir -p "${creates%/*}" && download "$staged" "$url" && chmod +x "$staged" &&
+    mv "$staged" "$creates"; then
     return 0
   fi
+  rm -f "$staged"
   failed="$failed $name"
 }
 
 {{ range $missing -}}
-{{ index . 0 }} {{ index . 1 | quote }} {{ index . 2 | quote }} {{ index . 3 | quote }}{{ range index . 4 }} {{ . | quote }}{{ end }}
+{{ index . 0 }} {{ index . 1 | shellQuote }} {{ index . 2 | shellQuote }} {{ index . 3 | shellQuote }}{{ range index . 4 }} {{ . | shellQuote }}{{ end }}
 {{ end -}}
 if [ -n "$failed" ]; then
   printf 'install-scripts: failed:%s; the next chezmoi apply retries\n' "$failed" >&2

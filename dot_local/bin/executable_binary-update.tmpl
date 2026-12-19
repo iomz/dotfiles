@@ -18,7 +18,7 @@ update() {
 {{ range $name, $tool := .tools -}}
 {{   $binary := get (get $tool $os | default dict) "binary" -}}
 {{   if and $binary (get $binary "update") (eq (includeTemplate "tool-selected" (dict "tool" $tool "data" $ "os" $os)) "true") -}}
-update {{ regexReplaceAll "^~/" $binary.creates (printf "%s/" $.chezmoi.homeDir) | quote }}{{ range $binary.update }} {{ . | quote }}{{ end }}
+update {{ regexReplaceAll "^~/" $binary.creates (printf "%s/" $.chezmoi.homeDir) | shellQuote }}{{ range $binary.update }} {{ . | shellQuote }}{{ end }}
 {{   end -}}
 {{ end }}
 exit "$status"

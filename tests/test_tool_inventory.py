@@ -160,14 +160,15 @@ class InventorySchemaTest(unittest.TestCase):
             mise_id = tool.get("mise_id", name)
             if "mise" in tool and tool.get("homebrew_guard", True) and ":" not in mise_id:
                 guarded.add(mise_id)
-            if any("binary" in tool.get(os_name, {}) for os_name in OS_KEYS):
-                guarded.add(name)
+        # A vendor binary guards its name only on its own OS.
+        binaries = {os_name: {name for name, tool in self.tools.items()
+                              if "binary" in tool.get(os_name, {})} for os_name in OS_KEYS}
         for name, tool in self.tools.items():
             for os_name in OS_KEYS:
                 formula = tool.get(os_name, {}).get("brew")
                 if formula:
                     with self.subTest(tool=name, os=os_name):
-                        self.assertNotIn(formula.rsplit("/", 1)[-1], guarded)
+                        self.assertNotIn(formula.rsplit("/", 1)[-1], guarded | binaries[os_name])
 
 
 @unittest.skipUnless(shutil.which("chezmoi"), "chezmoi required")
