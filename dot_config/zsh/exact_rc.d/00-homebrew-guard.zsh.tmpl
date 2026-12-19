@@ -1,13 +1,17 @@
-{{- if eq (includeTemplate "selects-mise" .) "true" -}}
+{{- if or (eq (includeTemplate "selects-mise" .) "true") (eq (includeTemplate "selects-binary" .) "true") -}}
 {{- $names := .homebrew_guard.extra -}}
+{{- $os := .chezmoi.os -}}
 {{- range $name, $tool := .tools -}}
 {{-   if and (hasKey $tool "mise") (ne (toString (get $tool "homebrew_guard")) "false") (eq (includeTemplate "tool-selected" (dict "tool" $tool "data" $)) "true") -}}
 {{-     $id := get $tool "mise_id" | default $name -}}
 {{-     if not (contains ":" $id) }}{{ $names = append $names $id }}{{ end -}}
 {{-   end -}}
+{{-   if and (hasKey (get $tool $os | default dict) "binary") (eq (includeTemplate "tool-selected" (dict "tool" $tool "data" $ "os" $os)) "true") -}}
+{{-     $names = append $names $name -}}
+{{-   end -}}
 {{- end -}}
-# Keep Homebrew from installing formulae for tools that mise owns.
-# Generated from .chezmoidata/tools.toml.
+# Keep Homebrew from installing formulae for tools that mise or a vendor
+# binary owns. Generated from .chezmoidata/tools.toml.
 if (( ${+commands[brew]} )); then
     export HOMEBREW_FORBIDDEN_FORMULAE={{ $names | sortAlpha | uniq | join " " | quote }}
 fi

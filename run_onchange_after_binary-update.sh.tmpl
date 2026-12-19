@@ -1,0 +1,27 @@
+{{ if eq (includeTemplate "selects-binary" .) "true" -}}
+{{   if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+set -eu
+
+# Reload when the agent definition changes: {{ include "private_Library/LaunchAgents/io.github.iomz.binary-update.plist.tmpl" | sha256sum }}
+label=io.github.iomz.binary-update
+domain="gui/$(id -u)"
+plist="{{ .chezmoi.homeDir }}/Library/LaunchAgents/$label.plist"
+launchctl bootout "$domain/$label" 2>/dev/null || true
+launchctl bootstrap "$domain" "$plist"
+{{   else if eq .chezmoi.os "linux" -}}
+#!/bin/sh
+set -eu
+
+# Reload when the units change: {{ include "dot_config/systemd/user/binary-update.service" | sha256sum }} {{ include "dot_config/systemd/user/binary-update.timer" | sha256sum }}
+# Containers and hosts without a user manager skip the timer and say how to
+# enable it later.
+if ! command -v systemctl >/dev/null 2>&1 || ! systemctl --user show-environment >/dev/null 2>&1; then
+    echo "binary-update: no systemd user manager; enable the timer later with" \
+        "systemctl --user enable --now binary-update.timer" >&2
+    exit 0
+fi
+systemctl --user daemon-reload
+systemctl --user enable --now binary-update.timer
+{{   end -}}
+{{ end -}}

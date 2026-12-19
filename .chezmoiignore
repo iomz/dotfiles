@@ -107,6 +107,14 @@ Library/LaunchAgents/io.github.iomz.agent-packages-update.plist
 .config/systemd/user/agent-packages-update.timer
 {{ end }}
 
+# Daily vendor binary updates run where a binary entry applies
+{{ if ne (includeTemplate "selects-binary" .) "true" }}
+.local/bin/binary-update
+Library/LaunchAgents/io.github.iomz.binary-update.plist
+.config/systemd/user/binary-update.service
+.config/systemd/user/binary-update.timer
+{{ end }}
+
 # systemd user units are for Linux
 {{ if ne .chezmoi.os "linux" }}
 .config/systemd

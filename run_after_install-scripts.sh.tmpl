@@ -1,43 +1,63 @@
-{{- /* Tools whose vendor install script is declared in .chezmoidata/tools.toml
-     (`darwin.script`, `linux.script`) and whose `creates` file is missing. */ -}}
+{{- /* Tools that come from their vendor, declared in .chezmoidata/tools.toml
+     as an install script (`darwin.script`, `linux.script`) or a release
+     binary (`darwin.binary`, `linux.binary`), whose `creates` file is missing. */ -}}
 {{- $os := .chezmoi.os -}}
 {{- $missing := list -}}
 {{- range $name, $tool := .tools -}}
 {{-   $table := get $tool $os | default dict -}}
-{{-   if and (hasKey $table "script") (eq (includeTemplate "tool-selected" (dict "tool" $tool "data" $ "os" $os)) "true") -}}
-{{-     $script := $table.script -}}
-{{-     $creates := regexReplaceAll "^~/" $script.creates (printf "%s/" $.chezmoi.homeDir) -}}
-{{-     if not (stat $creates) -}}
-{{-       $missing = append $missing (list $name $script.url $creates (get $script "args" | default list)) -}}
+{{-   range $kind := list "script" "binary" -}}
+{{-     if and (hasKey $table $kind) (eq (includeTemplate "tool-selected" (dict "tool" $tool "data" $ "os" $os)) "true") -}}
+{{-       $spec := get $table $kind -}}
+{{-       $creates := regexReplaceAll "^~/" $spec.creates (printf "%s/" $.chezmoi.homeDir) -}}
+{{-       if not (stat $creates) -}}
+{{-         $missing = append $missing (list $kind $name $spec.url $creates (get $spec "args" | default list)) -}}
+{{-       end -}}
 {{-     end -}}
 {{-   end -}}
 {{- end -}}
 {{- if $missing -}}
 #!/bin/sh
-# Install tools that come from their vendor's own install script. Each tool
-# then updates itself, so this never upgrades anything. The script renders
-# empty once every selected tool's `creates` file exists, so a skipped or
-# failed install is retried on the next apply.
+# Install tools that come from their vendor: run its install script, or put
+# its release binary at `creates`. Script tools then update themselves and
+# binaries get the daily binary-update job, so this never upgrades anything.
+# The script renders empty once every selected tool's `creates` file exists,
+# so a skipped or failed install is retried on the next apply.
 set -eu
 
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 failed=
 
-install() {
+# Download completely before using it, so a broken transfer installs nothing.
+download() {
+  curl --proto '=https' --tlsv1.2 -fsSL -o "$1" "$2"
+}
+
+script() {
   name=$1 url=$2 creates=$3
   shift 3
   installer="$dir/$name"
-  # Download completely before running, so a broken transfer runs nothing.
-  if curl --proto '=https' --tlsv1.2 -fsSL -o "$installer" "$url" &&
-    bash "$installer" "$@" && [ -e "$creates" ]; then
+  if download "$installer" "$url" && bash "$installer" "$@" && [ -e "$creates" ]; then
     return 0
   fi
   failed="$failed $name"
 }
 
+# Stage the binary next to `creates`, so the final rename is atomic and a
+# failed download never leaves a partial file that looks installed.
+binary() {
+  name=$1 url=$2 creates=$3
+  staged="$creates.partial"
+  if mkdir -p "${creates%/*}" && download "$staged" "$url" && chmod +x "$staged" &&
+    mv "$staged" "$creates"; then
+    return 0
+  fi
+  rm -f "$staged"
+  failed="$failed $name"
+}
+
 {{ range $missing -}}
-install {{ index . 0 | quote }} {{ index . 1 | quote }} {{ index . 2 | quote }}{{ range index . 3 }} {{ . | quote }}{{ end }}
+{{ index . 0 }} {{ index . 1 | shellQuote }} {{ index . 2 | shellQuote }} {{ index . 3 | shellQuote }}{{ range index . 4 }} {{ . | shellQuote }}{{ end }}
 {{ end -}}
 if [ -n "$failed" ]; then
   printf 'install-scripts: failed:%s; the next chezmoi apply retries\n' "$failed" >&2

@@ -1,0 +1,7 @@
+{{- /* Renders "true" when a vendor binary entry for this OS applies to this host. */ -}}
+{{- $found := false -}}
+{{- $os := .chezmoi.os -}}
+{{- range $name, $tool := .tools -}}
+{{-   if and (hasKey (get $tool $os | default dict) "binary") (eq (includeTemplate "tool-selected" (dict "tool" $tool "data" $ "os" $os)) "true") }}{{ $found = true }}{{ end -}}
+{{- end -}}
+{{- if $found }}true{{ end -}}

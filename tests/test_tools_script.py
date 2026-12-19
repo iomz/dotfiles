@@ -156,6 +156,18 @@ class ToolsScriptTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("vendor script", result.stderr)
 
+    def test_vendor_binaries_get_their_own_section_and_refuse_other_managers(self):
+        text = self.inventory.read_text().replace(
+            "# --- Homebrew guard ---",
+            '[tools.fetcher]\ndarwin.binary = { url = "https://example.org/fetcher", '
+            'creates = "~/.local/bin/fetcher", update = ["fetcher", "-U"] }\n\n'
+            '# --- Homebrew guard ---')
+        self.inventory.write_text(load_tools_module().normalize(text))
+        self.assertEqual(self.sections()["Vendor binaries"], ["fetcher"])
+        result = self.tools("add", "fetcher", "brew", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("vendor binary", result.stderr)
+
     def test_add_os_package_to_existing_entry(self):
         self.tools("add", "curl", "brew")
         self.assertEqual(self.data()["curl"], {"linux": {"apt": "curl"}, "darwin": {"brew": "curl"}})

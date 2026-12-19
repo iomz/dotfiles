@@ -1,0 +1,24 @@
+#!/bin/sh
+# Update the tools installed as vendor binaries (`binary` in
+# .chezmoidata/tools.toml) with each tool's own update command. launchd on
+# macOS and a systemd user timer on Linux start it daily. A tool whose binary
+# is missing is skipped; the next chezmoi apply installs it.
+set -u
+status=0
+echo "== $(date '+%Y-%m-%dT%H:%M:%S%z') binary-update"
+
+update() {
+    creates=$1
+    shift
+    [ -x "$creates" ] || return 0
+    "$@" || status=1
+}
+
+{{ $os := .chezmoi.os -}}
+{{ range $name, $tool := .tools -}}
+{{   $binary := get (get $tool $os | default dict) "binary" -}}
+{{   if and $binary (get $binary "update") (eq (includeTemplate "tool-selected" (dict "tool" $tool "data" $ "os" $os)) "true") -}}
+update {{ regexReplaceAll "^~/" $binary.creates (printf "%s/" $.chezmoi.homeDir) | shellQuote }}{{ range $binary.update }} {{ . | shellQuote }}{{ end }}
+{{   end -}}
+{{ end }}
+exit "$status"

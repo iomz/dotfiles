@@ -141,6 +141,7 @@ Both builds read the same session database; no export or import is needed.
 | apt / Homebrew | OS packages, ops tools, macOS apps | `.chezmoidata/tools.toml` |
 | mise | versioned runtimes and developer CLIs, on stem hosts | `.chezmoidata/tools.toml` |
 | vendor install scripts | self-updating tools such as Claude Code | `.chezmoidata/tools.toml` |
+| vendor binaries | release binaries with their own updater, such as yt-dlp | `.chezmoidata/tools.toml` |
 | zinit | zsh plugins and completion snippets, on stem hosts | `dot_config/zsh/exact_rc.d/02-plugin-manager.zsh.tmpl` |
 | chezmoi | dotfiles, templates and helper scripts | this repository |
 
@@ -148,8 +149,9 @@ Both builds read the same session database; no export or import is needed.
 
 `.chezmoidata/tools.toml` declares each tool once; its header describes the format.
 
-- A tool uses either `mise = "<version>"` or OS keys: `darwin.brew`, `darwin.cask` (macOS apps), `linux.apt`, `linux.brew`, or `darwin.script` / `linux.script`.
+- A tool uses either `mise = "<version>"` or OS keys: `darwin.brew`, `darwin.cask` (macOS apps), `linux.apt`, `linux.brew`, `darwin.script` / `linux.script`, or `darwin.binary` / `linux.binary`.
 - A `script` key holds `url`, optional `args` and `creates`, the file that marks the tool installed; it is the only manager in its OS table.
+- A `binary` key holds `url`, `creates`, where the binary goes, and an optional `update` command; it is the only manager in its OS table.
 - `hosts = [...]` or `groups = [...]` limits it; neither means every host. mise entries must declare one.
 - `arch` limits an entry by architecture, and `hold` keeps `just tool-bump` from changing a pinned version.
 - `bin` records the command name that `just tool-move` checks when it differs from the entry name.
@@ -168,13 +170,15 @@ Edit with the `just tool-*` recipes; each validates the result and reverts an in
 - **Unknown names**, such as a package missing from an older release, are skipped and reported instead of failing the install.
 - **mise** comes from apt on Linux and Homebrew on macOS, only on stem hosts; `run_onchange_after_mise-install.sh.tmpl` runs `mise install` when the config changes.
 - **Vendor install scripts:** `run_after_install-scripts.sh.tmpl` downloads and runs each selected script whose `creates` file is missing, so a failure is retried on the next apply; the tools then update themselves.
+- **Vendor binaries:** the same runner downloads each selected binary whose `creates` file is missing and makes it executable.
+  `~/.local/bin/binary-update` runs each one's `update` command daily, from launchd on macOS and a systemd user timer on Linux; it logs to `~/Library/Logs/binary-update.log` on macOS.
 - **Locale:** Linux generates `en_US.UTF-8` and makes it the system default; zsh exports it as `LANG` and `LC_ALL` everywhere.
 - **Login shell:** on helm hosts whose login shell is not zsh, an apply runs `chsh -s` with `/bin/zsh` or `/usr/bin/zsh`.
 
 Mac App Store apps (LINE, Kindle) and unnotarized apps stay manual.
 Removing a tool from the inventory does not uninstall it.
 
-Interactive zsh exports `HOMEBREW_FORBIDDEN_FORMULAE`, so Homebrew refuses formulae that mise owns, plus Homebrew's `zsh`.
+Interactive zsh exports `HOMEBREW_FORBIDDEN_FORMULAE`, so Homebrew refuses formulae that mise or a vendor binary owns, plus Homebrew's `zsh`.
 
 ## Agents and skills
 
