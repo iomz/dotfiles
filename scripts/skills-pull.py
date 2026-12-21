@@ -46,8 +46,10 @@ def sync_links(home, clone):
     for links in dirs:
         if links.is_symlink():
             raise SystemExit(f"skills-pull: refusing to manage links through symlink {links}")
-    blocked = [str(links / name) for links in dirs for name in sorted(names)
-               if os.path.lexists(links / name) and not owned(links / name, clone)]
+    blocked = [str(path) for links in dirs for path in (links, *links.parents)
+               if path.is_relative_to(home) and os.path.lexists(path) and not path.is_dir()]
+    blocked += [str(links / name) for links in dirs for name in sorted(names)
+                if os.path.lexists(links / name) and not owned(links / name, clone)]
     if blocked:
         raise SystemExit("skills-pull: links unchanged; occupied paths:\n" + "\n".join(blocked))
 

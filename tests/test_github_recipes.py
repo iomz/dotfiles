@@ -149,6 +149,21 @@ class GitHubRecipeTest(unittest.TestCase):
         self.assertFalse(self.codex_links.joinpath("renamed").is_symlink())
         self.assertEqual(os.readlink(foreign), "/third-party")
 
+    def test_obstructed_link_directory_changes_no_links(self):
+        stale = self.links / "retired"
+        self.links.mkdir(parents=True)
+        stale.symlink_to(self.clone / "skills/retired")
+        for obstruction in (self.codex_links, self.codex_links.parent):
+            with self.subTest(obstruction=obstruction):
+                obstruction.parent.mkdir(parents=True, exist_ok=True)
+                obstruction.write_text("")
+                result = self.just("skills-pull")
+                self.assertIn(f"occupied paths:\n{obstruction}", result.stderr)
+                self.assertTrue(stale.is_symlink())
+                self.assertFalse(self.links.joinpath("example").exists())
+                obstruction.unlink()
+                shutil.rmtree(self.codex_links.parent, ignore_errors=True)
+
     def test_ineligible_hosts_do_not_install_skills(self):
         shutil.rmtree(self.clone)
         for host, variant in (("tinybox", "helm"), ("sazanka", "agent-sandbox")):
