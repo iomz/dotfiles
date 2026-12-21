@@ -45,6 +45,7 @@ class GitHubRecipeTest(unittest.TestCase):
         self.clone = root / "home/.local/share/agent-skills"
         self.git("clone", "-q", SKILLS_URL, str(self.clone))
         self.links = root / "home/.claude/skills"
+        self.codex_links = root / "home/.agents/skills"
 
     def stub(self, name, body):
         path = self.bin / name
@@ -71,7 +72,8 @@ class GitHubRecipeTest(unittest.TestCase):
         shutil.rmtree(self.clone)
         self.assertEqual(self.just("skills-pull").returncode, 0)
         self.assertEqual((self.clone / "SKILL.md").read_text(), "one\n")
-        self.assertEqual(self.links.joinpath("example").readlink(), self.clone / "skills/example")
+        for links in (self.links, self.codex_links):
+            self.assertEqual(links.joinpath("example").readlink(), self.clone / "skills/example")
         self.assertEqual(self.git("config", "--get", "remote.origin.url", cwd=self.clone).strip(), SKILLS_URL)
 
     def test_moves_an_ssh_clone_to_https(self):
@@ -128,17 +130,23 @@ class GitHubRecipeTest(unittest.TestCase):
         self.assertIn("occupied paths", self.just("skills-pull").stderr)
         self.assertTrue(example.is_symlink())
         renamed.rmdir()
-        shadow = self.links.parents[1] / ".agents/skills/renamed"
-        shadow.mkdir(parents=True)
+        copy = self.codex_links / "renamed"
+        copy.mkdir(parents=True)
+        result = self.just("skills-pull")
+        self.assertIn(f"occupied paths:\n{copy}", result.stderr)
+        self.assertFalse(renamed.exists())
+        copy.rmdir()
         result = self.just("skills-pull")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("shadows", result.stderr)
         self.assertFalse(example.is_symlink())
-        self.assertEqual(renamed.readlink(), self.clone / "skills/renamed")
+        self.assertFalse(self.codex_links.joinpath("example").is_symlink())
+        for links in (self.links, self.codex_links):
+            self.assertEqual(links.joinpath("renamed").readlink(), self.clone / "skills/renamed")
         self.git("rm", "-r", "skills", cwd=self.upstream)
         self.git("commit", "-qm", "retire skill", cwd=self.upstream)
         self.assertEqual(self.just("skills-pull").returncode, 0)
         self.assertFalse(renamed.is_symlink())
+        self.assertFalse(self.codex_links.joinpath("renamed").is_symlink())
         self.assertEqual(os.readlink(foreign), "/third-party")
 
     def test_ineligible_hosts_do_not_install_skills(self):
@@ -148,6 +156,7 @@ class GitHubRecipeTest(unittest.TestCase):
             self.assertIn("require a stem host", self.just("skills-pull").stderr)
             self.assertFalse(self.clone.exists())
             self.assertFalse(self.links.exists())
+            self.assertFalse(self.codex_links.exists())
 
     def test_recipes_stop_without_a_gh_login(self):
         shutil.rmtree(self.clone)

@@ -26,13 +26,13 @@ It must not contain credentials, local state, history, caches, or machine-specif
   chezmoi's only write to `settings.json` is a run script that sets the `statusLine` keys to the managed wrapper; APM adds and removes its own marketplace and plugin entries there.
   Plugins from Git marketplaces, such as pstack, come through claude.ai's plugin sync; never install a plugin there that APM also deploys, or its hooks run twice.
   claude.ai reads pstack from the `iomz/cursor-plugins` fork, which the daily job fast-forwards from `cursor/plugins`; never commit to the fork.
-  `just skills-pull` manages personal skill links in `~/.claude/skills` into the `~/.local/share/agent-skills` clone of `iomz/skills`; never link to an editing checkout.
+  `just skills-pull` manages personal skill links in `~/.claude/skills` and `~/.agents/skills` into the `~/.local/share/agent-skills` clone of `iomz/skills`; never link to an editing checkout.
 - In the `agent-sandbox` variant, Claude Cloud creates `~/.gitconfig` (commit signing), `~/.claude.json` (login and session state) and its synced skills before chezmoi runs.
   Deploy none of these and no `exact_` Claude directory there, so chezmoi does not replace or delete Cloud's copies.
 - On other variants, `~/.claude.json` holds login, IDs and per-project state, so never track the file.
   Set its `mcpServers` entries only through `claude mcp`, from a run script if needed; never edit the file directly.
 - Treat `~/.agents/skills` as a shared deployment surface.
-  Track nothing there: personal skills are linked from `~/.claude/skills`, and a same-named copy here shadows the link in OpenCode.
+  Track nothing there: Codex reads user skills only from this directory, so `just skills-pull` links personal skills here as well as in `~/.claude/skills`, and a same-named copy here blocks the links.
   Keep third-party skills, installer lock files, and package-manager output outside chezmoi.
 - If APM manages shared skills, chezmoi may track an inspected public-safe manifest, but never the generated `~/.apm/apm.lock.yaml`, `~/.apm/apm_modules` or deployed copies.
   Manifest entries follow their default branch and the daily `agent-packages-update` job updates them; pin a commit only to hold a package back.
