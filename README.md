@@ -198,13 +198,14 @@ To change the layout, edit the wrapper here; `SL_*` variables set in the `status
 
 | Skills | Source | Deployed by |
 | --- | --- | --- |
-| personal | private [`iomz/skills`](https://github.com/iomz/skills), cloned to `~/.local/share/agent-skills` | `just skills-pull` links each skill into `~/.claude/skills` |
+| personal | private [`iomz/skills`](https://github.com/iomz/skills), cloned to `~/.local/share/agent-skills` | `just skills-pull` links each skill into `~/.claude/skills` and `~/.agents/skills` |
 | third-party (`ax`, `find-skills`, `typesafe-ai`, `ui-skills-root`, and `playwright-cli` on macOS stem hosts) and `brain-vault` | upstream default branches, listed in `dot_apm/apm.yml.tmpl` | APM, into `~/.agents/skills` and `~/.claude/skills` |
 | Caveman | upstream default branch, listed the same way | APM, as a native Claude Code plugin under `~/.agents/plugins` and as skills in `~/.agents/skills` |
 | pstack | the [`cursor/plugins`](https://github.com/cursor/plugins) plugin marketplace, which claude.ai reads through the [`iomz/cursor-plugins`](https://github.com/iomz/cursor-plugins) fork | claude.ai for the Claude app, Cowork and Claude Code; the Codex CLI for Codex and OpenCode |
 
 chezmoi never tracks skill contents, APM output or its lockfile.
 OpenCode reads both `~/.agents/skills` and `~/.claude/skills` and prefers the `~/.agents` copy, so keep names unique across the two.
+Codex reads user skills only from `~/.agents/skills`, and Claude Code only from `~/.claude/skills`.
 
 ### Personal skills
 
@@ -212,8 +213,8 @@ A merge to `iomz/skills` `main` followed by `just skills-pull` is a release.
 The recipe clones over HTTPS with the `gh` login, later fast-forwards `main`, and stops on local changes, another branch or diverged commits; it never resets, stashes or forces.
 
 - Edit skills in a separate checkout, never in the live clone.
-- Every tracked `skills/<name>/SKILL.md` gets a link. Existing matching links stay in place; retired links are removed only when they point to the matching path in the live clone.
-- If another file, directory or link occupies a needed name, the clone is refreshed but links stay unchanged. Resolve the collision and rerun `just skills-pull`. Copies in `~/.agents/skills` produce a shadowing warning.
+- Every tracked `skills/<name>/SKILL.md` gets a link in both `~/.claude/skills` and `~/.agents/skills`; both point at the same clone path, so OpenCode's preference for `~/.agents` changes nothing. Existing matching links stay in place; retired links are removed only when they point to the matching path in the live clone.
+- If another file, directory or link occupies a needed name, the clone is refreshed but links stay unchanged. Resolve the collision and rerun `just skills-pull`.
 
 ### Third-party skills and plugins
 

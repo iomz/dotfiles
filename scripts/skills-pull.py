@@ -42,28 +42,26 @@ def sync_links(home, clone):
         if len(parts) == 3 and parts[-1] == "SKILL.md":
             names.add(parts[1])
 
-    links = home / ".claude/skills"
-    if links.is_symlink():
-        raise SystemExit(f"skills-pull: refusing to manage links through symlink {links}")
-    links.mkdir(parents=True, exist_ok=True)
-    blocked = []
-    for name in sorted(names):
-        link = links / name
-        shadow = home / ".agents/skills" / name
-        if os.path.lexists(shadow):
-            print(f"skills-pull: {shadow} shadows {link} in OpenCode", file=sys.stderr)
-        if os.path.lexists(link) and not owned(link, clone):
-            blocked.append(str(link))
+    dirs = [home / ".claude/skills", home / ".agents/skills"]
+    for links in dirs:
+        if links.is_symlink():
+            raise SystemExit(f"skills-pull: refusing to manage links through symlink {links}")
+    blocked = [str(path) for links in dirs for path in (links, *links.parents)
+               if path.is_relative_to(home) and os.path.lexists(path) and not path.is_dir()]
+    blocked += [str(links / name) for links in dirs for name in sorted(names)
+                if os.path.lexists(links / name) and not owned(links / name, clone)]
     if blocked:
         raise SystemExit("skills-pull: links unchanged; occupied paths:\n" + "\n".join(blocked))
 
-    for name in sorted(names):
-        link = links / name
-        if not link.is_symlink():
-            link.symlink_to(clone / "skills" / name)
-    for link in links.iterdir():
-        if link.name not in names and owned(link, clone):
-            link.unlink()
+    for links in dirs:
+        links.mkdir(parents=True, exist_ok=True)
+        for name in sorted(names):
+            link = links / name
+            if not link.is_symlink():
+                link.symlink_to(clone / "skills" / name)
+        for link in links.iterdir():
+            if link.name not in names and owned(link, clone):
+                link.unlink()
 
 
 def owned(link, clone):

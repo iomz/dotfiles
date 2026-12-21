@@ -57,14 +57,18 @@ class HostProfileTest(unittest.TestCase):
             self.assertIn(f"@%B%F{{{color}}}%m", style, host)
 
     def test_apply_leaves_personal_links_to_skills_pull(self):
-        links = self.home / ".claude/skills"
-        links.mkdir(parents=True)
-        link = links / "example"
-        link.symlink_to(self.home / ".local/share/agent-skills/skills/example")
+        targets = []
+        for links in (self.home / ".claude/skills", self.home / ".agents/skills"):
+            links.mkdir(parents=True)
+            link = links / "example"
+            link.symlink_to(self.home / ".local/share/agent-skills/skills/example")
+            targets.append(link)
         for host in ("sazanka", "tinybox"):
             self.apply(host)
-            self.assertTrue(link.is_symlink())
-            self.assertNotIn(".claude/skills", self.chezmoi(host, "managed"))
+            managed = self.chezmoi(host, "managed")
+            for link in targets:
+                self.assertTrue(link.is_symlink())
+                self.assertNotIn(str(link.parent.relative_to(self.home)), managed)
 
     def test_existing_profile_is_left_alone(self):
         profile = self.home / ".profile"
