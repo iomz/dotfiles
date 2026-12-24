@@ -120,6 +120,11 @@ groups = ["stem"]
 mise = "26.15.1"
 groups = ["stem"]
 
+[tools.openclaw]
+mise_id = "npm:openclaw"
+mise = "2026.12.18"
+hosts = ["oxalis"]
+
 [tools.pipx]
 mise = "1.21.8"
 groups = ["stem"]
