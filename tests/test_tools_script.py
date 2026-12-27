@@ -223,7 +223,7 @@ class ToolsScriptTest(unittest.TestCase):
         for before, after in changed:
             self.assertTrue(before.startswith("mise =") and after.startswith("mise ="), (before, after))
 
-    @unittest.skipUnless(sys.platform == "darwin", "tool-move is macOS-only")
+    @unittest.skipUnless(sys.platform == "darwin", "just tool move is macOS-only")
     def test_move_refuses_wrong_direction_without_side_effects(self):
         self.assert_unchanged(self.tools("move", "git", "brew", check=False))
         self.assert_unchanged(self.tools("move", "gh", "mise", check=False))

@@ -19,6 +19,7 @@ tests/**
 .secretlintignore
 .secretlintrc.json
 justfile
+tool.just
 node_modules/**
 package-lock.json
 package.json

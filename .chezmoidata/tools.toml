@@ -20,8 +20,8 @@
 # the only manager in its OS table.
 #
 # Sections (mise, macOS and Linux, macOS, Linux packages, vendor install
-# scripts, vendor binaries), name order and key order are derived; just tool-* recipes and
-# just tool-fmt maintain them.
+# scripts, vendor binaries), name order and key order are derived; just tool recipes and
+# just tool fmt maintain them.
 #
 # Rendered into ~/.config/mise/config.toml, the package install script and
 # the vendor install runner and the binary-update job.

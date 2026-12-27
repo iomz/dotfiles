@@ -112,10 +112,10 @@ Run `just` recipes from `~/.local/share/chezmoi`.
 | Command | Does |
 | --- | --- |
 | `chezmoi update` | pull this repository and apply it |
-| `just tool-add <name> <manager>` | add a tool to the inventory, then apply |
-| `just tool-bump [name]` | update pinned mise versions, then apply |
-| `just tool-move <name> mise\|brew` | move a macOS tool between mise and Homebrew |
-| `just tool-check` | validate the inventory and preview the diff |
+| `just tool add <name> <manager>` | add a tool to the inventory, then apply |
+| `just tool bump [name]` | update pinned mise versions, then apply |
+| `just tool move <name> mise\|brew` | move a macOS tool between mise and Homebrew |
+| `just tool check` | validate the inventory and preview the diff |
 | `just skills-pull` | refresh personal skills and sync their links |
 | `just apm-install` | install the third-party skills and plugins now, ahead of the daily update |
 | `just test` | run the unit tests |
@@ -153,12 +153,12 @@ Both builds read the same session database; no export or import is needed.
 - A `script` key holds `url`, optional `args` and `creates`, the file that marks the tool installed; it is the only manager in its OS table.
 - A `binary` key holds `url`, `creates`, where the binary goes, and an optional `update` command; it is the only manager in its OS table.
 - `hosts = [...]` or `groups = [...]` limits it; neither means every host. mise entries must declare one.
-- `arch` limits an entry by architecture, and `hold` keeps `just tool-bump` from changing a pinned version.
-- `bin` records the command name that `just tool-move` checks when it differs from the entry name.
+- `arch` limits an entry by architecture, and `hold` keeps `just tool bump` from changing a pinned version.
+- `bin` records the command name that `just tool move` checks when it differs from the entry name.
 - `~/.config/mise/config.toml` is rendered from it: edit the inventory, not the rendered file, and never `mise use`.
 
-Edit with the `just tool-*` recipes; each validates the result and reverts an invalid edit.
-`tool-add` and `tool-bump` apply afterwards (skip with `--no-apply`); committing stays manual.
+Edit with the `just tool` recipes; each validates the result and reverts an invalid edit.
+`just tool add` and `just tool bump` apply afterwards (skip with `--no-apply`); committing stays manual.
 
 ### What an apply installs
 
@@ -231,7 +231,7 @@ Claude Code reads APM's plugins in place from `~/.agents/plugins`, so a new sess
 Updates land without review, and Caveman's hooks run in every Claude Code session, so a bad upstream commit runs at the next session start.
 To hold a package back, pin it again as `owner/repo#<commit>` with `chezmoi edit ~/.apm/apm.yml`, then apply and run `just apm-install`.
 The job logs to `~/Library/Logs/agent-packages-update.log` on macOS and to `journalctl --user -u agent-packages-update` on Linux.
-Older APM releases cannot deploy Caveman's plugin hooks; bump APM with `just tool-bump apm-cli` first when needed.
+Older APM releases cannot deploy Caveman's plugin hooks; bump APM with `just tool bump apm-cli` first when needed.
 
 ### Plugin marketplaces
 
