@@ -132,7 +132,7 @@ class InventorySchemaTest(unittest.TestCase):
         spec.loader.exec_module(tools)
         text = INVENTORY.read_text()
         self.assertEqual(tools.normalize(text), text,
-                         "run any just tool recipe, or scripts/tools.py normalize, to fix the layout")
+                         "run just tool fmt to fix the layout")
 
     def test_package_names_are_unique_per_manager(self):
         seen = {}
