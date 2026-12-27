@@ -76,6 +76,13 @@ package.json
 .claude/*
 !.claude/CLAUDE.md
 
+# OpenClaw: only the shared policy section of an existing workspace AGENTS.md
+{{ $openclawHost := includeTemplate "tool-selected" (dict "tool" (dict "hosts" (list "oxalis")) "data" .) }}
+{{ if not (and (eq $openclawHost "true") (stat (joinPath .chezmoi.homeDir ".openclaw/workspace/AGENTS.md"))) }}
+.openclaw
+.openclaw/**
+{{ end }}
+
 # shared agent state and third-party skills
 .agents/**
 
