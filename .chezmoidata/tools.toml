@@ -490,6 +490,10 @@ darwin.cask = "obs"
 [tools.obsidian]
 darwin.cask = "obsidian"
 
+[tools.openclaw-app]
+darwin.cask = "openclaw"
+groups = ["stem"]
+
 [tools.plex]
 darwin.cask = "plex"
 
