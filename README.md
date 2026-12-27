@@ -186,6 +186,8 @@ Interactive zsh exports `HOMEBREW_FORBIDDEN_FORMULAE`, so Homebrew refuses formu
 
 `.chezmoitemplates/AGENTS.md` is the single source of global agent instructions.
 It renders to `~/.claude/CLAUDE.md`, and to `~/.codex/AGENTS.md` with a Codex appendix.
+On `oxalis` it also renders into a marked section of an existing `~/.openclaw/workspace/AGENTS.md`; the OpenClaw workspace owns the rest of that file.
+If the markers are damaged, chezmoi reports an error and leaves the file unchanged: restore one ordered pair, or remove both markers and the text between them to have the section appended again.
 The repository's own `AGENTS.md` holds maintenance rules for this repository and is not deployed.
 
 ### Claude Code status line

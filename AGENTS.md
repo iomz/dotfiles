@@ -20,6 +20,9 @@ It must not contain credentials, local state, history, caches, or machine-specif
 - Global instructions for Codex and Claude Code share one canonical tool-neutral source, `.chezmoitemplates/AGENTS.md`.
   `private_dot_codex/AGENTS.md.tmpl` appends Codex-only rules and `private_dot_claude/CLAUDE.md.tmpl` renders the neutral text at Claude's required user-global path.
   Put tool-specific rules in the matching template, not in the shared file.
+- OpenCode also reads `~/.claude/CLAUDE.md`, so keep Claude-only rules out of it.
+- For OpenClaw, manage only the marked shared policy section of `~/.openclaw/workspace/AGENTS.md`, on the hosts named in `.chezmoiignore`.
+  The workspace owns the rest of that file and everything else under `~/.openclaw`; track none of it, and never edit between the markers.
 - For Claude Code, track only `~/.claude/CLAUDE.md`, generated from the canonical shared source.
   `~/.claude/AGENTS.md` is not a user-global instruction location.
   Do not track `~/.claude/settings.json`, skill contents, agents, hooks, plugins, sessions, or caches; APM deploys third-party skills, agents, and hooks there.
