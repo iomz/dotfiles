@@ -236,7 +236,7 @@ def command_add(args, inventory):
     exists = args.name in inventory.tools
     if args.manager == "mise":
         if exists:
-            raise ToolError(f"{args.name} already exists; use tool-bump or tool-move")
+            raise ToolError(f"{args.name} already exists; use just tool bump or just tool move")
         require_scope({}, args)
         tool_id = args.mise_id or args.name
         version = args.package or mise_latest(tool_id)
@@ -253,7 +253,7 @@ def command_add(args, inventory):
         if exists:
             tool = inventory.tools[args.name]
             if "mise" in tool:
-                raise ToolError(f"{args.name} is managed by mise; use tool-move")
+                raise ToolError(f"{args.name} is managed by mise; use just tool move")
             if key in tool.get(os_name, {}):
                 raise ToolError(f"{args.name} already declares {field}")
             if "script" in tool.get(os_name, {}):
@@ -342,7 +342,7 @@ def apply_rendered():
 
 def command_move(args, inventory):
     if sys.platform != "darwin":
-        raise ToolError("tool-move handles mise and Homebrew on macOS only")
+        raise ToolError("just tool move handles mise and Homebrew on macOS only")
     tool = inventory.tools.get(args.name)
     if tool is None:
         raise ToolError(f"no entry: {args.name}")
