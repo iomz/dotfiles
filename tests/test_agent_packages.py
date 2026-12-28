@@ -95,6 +95,16 @@ class CodexPluginsTest(unittest.TestCase):
             "codex plugin add pstack@cursor-plugins",
         ])
 
+    def test_script_does_not_depend_on_where_codex_is(self):
+        # cmux puts a codex wrapper with a new path in each terminal's PATH.
+        first = self.render("sazanka")
+        other = self.h.root / "other-tools"
+        other.mkdir()
+        self.codex.rename(other / "codex")
+        self.h.env["PATH"] = f"{other}:/usr/bin:/bin"
+        self.assertIn("plugin add", first)
+        self.assertEqual(self.render("sazanka"), first)
+
     def test_leaf_hosts_and_sandboxes_get_no_script(self):
         self.assertEqual(self.render("tinybox").strip(), "")
         with self.assertRaises(subprocess.CalledProcessError):
