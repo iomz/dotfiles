@@ -18,7 +18,7 @@ It must not contain credentials, local state, history, caches, or machine-specif
   Do not track `~/.codex/config.toml`, hooks, sessions, auth, caches, or `~/.codex/skills/.system`.
   Add plugin marketplaces and plugins to it only through the Codex CLI, from a run script; never edit the file directly.
 - Global instructions for Codex and Claude Code share one canonical tool-neutral source, `.chezmoitemplates/AGENTS.md`.
-  `private_dot_codex/AGENTS.md.tmpl` appends Codex-only rules and `private_dot_claude/CLAUDE.md.tmpl` renders the neutral text at Claude's required user-global path.
+  `private_dot_codex/private_AGENTS.md.tmpl` appends Codex-only rules and `private_dot_claude/CLAUDE.md.tmpl` renders the neutral text at Claude's required user-global path.
   Put tool-specific rules in the matching template, not in the shared file.
 - OpenCode also reads `~/.claude/CLAUDE.md`, so keep Claude-only rules out of it.
 - For OpenClaw, manage only the marked shared policy section of `~/.openclaw/workspace/AGENTS.md`, on the hosts named in `.chezmoiignore`.
