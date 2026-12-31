@@ -63,6 +63,7 @@ Write GitHub issue titles in plain language that describes the problem or reques
 Follow the repository's pull request title convention; use a Conventional Commit-style title only if the repository requires it.
 Use authenticated `gh` directly for GitHub write operations.
 After creating a GitHub repository, run `gh repo edit <owner>/<repo> --enable-projects=false --delete-branch-on-merge` unless explicitly instructed otherwise.
+In repositories owned by the user, prefer `gh event listen` over polling when waiting for supported GitHub events.
 
 For commits materially authored by an AI tool in repositories owned by this user, append a `Co-authored-by` trailer naming that tool in its specified format.
 For external repositories, follow repository policy and disclose material AI assistance in the pull request body.
